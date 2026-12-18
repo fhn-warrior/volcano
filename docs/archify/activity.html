@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>快照持锁多久，哪些步骤可以并行 · Volcano</title><template id="libraries"><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+</template>
+<style>*{box-sizing:border-box}
+:root{--paper:#faf9f6;--ink:#252a27;--muted:#64655e;--line:#e3e0d9;--accent:#a04727;--green:#34624c;--plum:#715788;--rose:#963e51;--mono:"SFMono-Regular",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main,.nav,.container,footer,.wrap{max-width:1256px;margin:0 auto;width:calc(100% - 80px)}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #c96d40;outline-offset:4px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;border-bottom:1px solid var(--line)}
+.brand,.nav a,.nav div,.group,.badge,.links,.toolbar-actions,button{display:inline-flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.5px}
+.brand i{width:27px;height:22px;background:#b95832;clip-path:polygon(0 100%,38% 0,52% 30%,66% 5%,100% 100%,78% 100%,64% 57%,52% 80%,39% 49%,21% 100%)}
+.brand small{border-left:1px solid #d5d2ca;margin-left:4px;padding-left:16px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.nav div{gap:24px}
+.links,.nav div,.toolbar,.sectionHead a,.button{font-size:14px;font-weight:550}
+.nav .home{color:var(--accent)}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.02em;line-height:1.33}
+h1{font-size:clamp(27px,2.45vw,38px);font-weight:650}
+h2{font-size:23px}h3{font-size:16px;font-weight:650}
+.header{padding:32px 0 24px}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.badge{font-size:13px;font-weight:630;letter-spacing:.045em;margin-bottom:10px;color:var(--accent)}
+.badge:before{content:'';background:#c76a47;display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 4px #fae8df;margin:0 3px 0 4px}
+.subtitle{font-size:16px;color:#55584f;max-width:1020px;margin-top:9px}
+.guide{font-size:14px;line-height:1.6;color:var(--muted)}
+code,kbd{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+.toolbar{position:relative;flex-shrink:0}
+button,summary,.button{background:white;border:1px solid #ddd9d0;border-radius:9px;padding:8px 15px;cursor:pointer;font:inherit;line-height:1.35;color:var(--ink)}
+.toolbar-toggle{font-size:22px;display:inline-flex;align-items:center;gap:8px;line-height:1;height:40px}
+.toolbar-toggle span{font-size:14px}
+.toolbar summary::-webkit-details-marker{display:none}
+.toolbar-actions{position:absolute;z-index:2;top:46px;right:0;min-width:156px;background:white;box-shadow:0 10px 30px #433b3520;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:6px}
+.toolbar-actions button,.toolbar-actions a{width:100%;white-space:nowrap;padding:11px 12px;border:none;line-height:1.25}
+.toolbar-actions button:hover,.toolbar-actions a:hover,.button:hover,summary:hover{background:#f9eee5;color:var(--accent);border-radius:8px}
+.panel,.card,.evidence,.galleryItem,.board{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel{box-shadow:0 3px 10px #52493904}
+.canvas{background:#fffefc;overflow:auto;scrollbar-color:#dcd5cc transparent;overscroll-behavior-inline:contain}
+.canvas svg{width:100%;display:block;height:auto;min-width:960px}
+.node a{cursor:pointer}
+.node a:hover>:first-child,.node a:focus-visible>:first-child{stroke:#b34f27;stroke-width:2.7}
+.node a:hover text:first-of-type{text-decoration:underline}
+.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 24px;font-size:13px;font-weight:500;color:#595b54}
+.legend .keys,.keys span{display:flex;align-items:center;gap:8px}
+.legend .keys{gap:20px;flex-wrap:wrap}
+.keys i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--fc);border:1.5px solid var(--sc)}
+.keys i.dash,.keys i.solid{border:none;border-top:2px dashed #76746b;width:21px;border-radius:0;height:1px}
+.keys i.solid{border-top-style:solid}
+.legend .guide{font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;gap:16px}
+.card{padding:20px 22px;border-radius:13px}
+.card h3{display:flex;align-items:center;gap:9px}
+.card h3:before{content:'';width:4px;height:16px;background:var(--color,var(--accent));border-radius:2px}
+.card p{font-size:14px;color:#52554f;margin-top:10px;overflow-wrap:anywhere;line-height:1.72}
+.sources{margin:36px auto 30px}
+.sectionHead{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;margin:0 0 14px;gap:10px}
+.sectionHead a{color:var(--accent)}
+.source{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:start;gap:16px;padding:17px 22px;scroll-margin-top:12vh}
+.source+.source{border-top:1px solid #eae8e1}
+.source:target{background:#fff4ea;box-shadow:inset 4px 0 #b95d37}
+.source b{font-size:14px;font-weight:600}
+.source a{color:var(--green);font:13px/1.5 var(--mono);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#cbd6c6;text-underline-offset:3px}
+.source a:hover{color:var(--accent)}
+.source code{display:block;margin-top:5px;font-size:13px;line-height:1.55}
+.next{display:flex;align-items:start;justify-content:space-between;font-size:15px;gap:16px;margin:30px 0}
+.next a:last-child{text-align:right}
+.next em,.next span{display:block;font:normal 13px/2 var(--mono);color:var(--muted)}
+footer{padding:18px 0 30px;border-top:1px solid var(--line);font-size:13px;color:#676a62;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--accent)}
+@media(max-width:860px){main,.nav,.container,footer,.wrap{width:calc(100% - 40px)}.header{padding:24px 0 20px}.cards{grid-template-columns:1fr;gap:12px}.source{grid-template-columns:1fr;gap:6px}.brand small,.nav .wide{display:none}.nav div{gap:14px}.source,.card{padding:16px 18px}.legend{padding:13px 16px}.top{align-items:flex-start}.nav{min-height:58px}.guide{font-size:13px}}
+@media(max-width:480px){.toolbar-toggle span{display:none}.toolbar-toggle{padding:6px 10px}.nav div{gap:12px}.brand{font-size:16px}.nav div,.next{font-size:13px}.subtitle{font-size:15px}h1{font-size:25px}.card p{font-size:14px}.keys span{font-size:12px}.nav .home{font-size:0}.nav .home:after{content:"目录";font-size:13px}.next a{max-width:49%}}
+@media print{.toolbar,.nav,.next,.sources,footer,.legend .guide{display:none!important}.container,main{width:100%;max-width:none}.canvas{overflow:visible}.canvas svg{min-width:0}.cards{grid-template-columns:repeat(3,1fr)}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.panel,.card{break-inside:avoid}.source{break-inside:avoid}}
+</style></head><body data-slug="activity">
+<nav class="nav"><a class="brand" href="index.html"><i aria-hidden="true"></i>Volcano <small>开发者架构图集</small></a><div><a class="home" href="index.html#catalog">全部图表</a><a href="flowchart.html">← 上一图</a><a href="state-machine.html">下一图 →</a></div></nav><div class="container" id="report-container"><header class="header"><div class="badge">活动图　 /　Volcano</div><div class="top"><h1>快照持锁多久，哪些步骤可以并行</h1><details class="toolbar"><summary class="toolbar-toggle" aria-label="导出图表"><span>导出</span> ⋯</summary><div class="toolbar-actions"><button type="button" onclick="copyAsImage(this)">复制图片</button><button type="button" onclick="downloadPNG(this)">下载 PNG</button><button type="button" onclick="downloadPDF(this)">下载此页 PDF</button><a href="volcano.drawio" download>源文件 draw.io</a></div></details></div><p class="subtitle">SchedulerCache.Snapshot 从进入临界区到所有作业复制完毕一直持有缓存互斥锁。下图按执行顺序标出锁的边界和可并行的工作。</p></header>
+<section class="panel"><div class="canvas" tabindex="0" aria-label="可横向滚动的活动图"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 902" role="img" aria-labelledby="activity-title activity-desc" id="figure-activity"><title id="activity-title">快照持锁多久，哪些步骤可以并行</title><desc id="activity-desc">准备节点、队列和命名空间后，遍历作业，跳过缺失组或队列的条目。每个有效作业启动一个 goroutine，局部互斥锁保护共享输出。Wait 完成后解锁，随后构造会话索引。</desc><defs>
+<marker id="activity-a-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#b95832" stroke="#b95832" stroke-width="1.3"/></marker>
+<marker id="activity-g-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#548168" stroke="#548168" stroke-width="1.3"/></marker>
+<marker id="activity-p-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#8a6c9e" stroke="#8a6c9e" stroke-width="1.3"/></marker>
+<marker id="activity-n-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#76746b" stroke="#76746b" stroke-width="1.3"/></marker>
+</defs><path fill="#fffefc" d="M0 0H1200V902H0Z"/>
+<rect class="zone" x="22" y="18" width="1156" height="710" rx="12" fill="#fef7f1" stroke="#c26b47" stroke-width="1.15"/>
+<path class="connector" data-from="start" data-to="nodes" d="M 344 128 L 416 128" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-n-arrow)"></path>
+<path class="connector" data-from="nodes" data-to="queues" d="M 784 128 L 856 128" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-n-arrow)"></path>
+<path class="connector" data-from="queues" data-to="job" d="M 1000 175 L 1000 235" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-n-arrow)"></path>
+<path class="connector" data-from="job" data-to="gate" d="M 856 278 L 785 278" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-n-arrow)"></path>
+<path class="connector" data-from="gate" data-to="skip" d="M 415 278 L 344 278" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-n-arrow)"></path>
+<path class="connector" data-from="gate" data-to="fork" d="M 600 346 L 600 398" stroke="#b95832" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none" marker-end="url(#activity-a-arrow)"></path>
+<path class="connector" data-from="fork" data-to="j0" d="M 200 408 L 200 447" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-p-arrow)"></path>
+<path class="connector" data-from="fork" data-to="j1" d="M 600 408 L 600 447" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-p-arrow)"></path>
+<path class="connector" data-from="fork" data-to="j2" d="M 1000 408 L 1000 447" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-p-arrow)"></path>
+<path class="connector" data-from="j0" data-to="join" d="M 200 549 L 200 588" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-p-arrow)"></path>
+<path class="connector" data-from="j1" data-to="join" d="M 600 549 L 600 588" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-p-arrow)"></path>
+<path class="connector" data-from="j2" data-to="join" d="M 1000 549 L 1000 588" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-p-arrow)"></path>
+<path class="connector" data-from="join" data-to="finish" d="M 200 598 L 200 631" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-n-arrow)"></path>
+<path class="connector" data-from="finish" data-to="mount" d="M 200 701 L 200 774" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-g-arrow)"></path>
+<path class="connector" data-from="mount" data-to="sum" d="M 347 823 L 430 823" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-g-arrow)"></path>
+<path class="connector" data-from="sum" data-to="view" d="M 770 823 L 852 823" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#activity-g-arrow)"></path>
+<g class="node" data-key="start" data-kind="rect"><a href="#src-1" aria-label="获取 sc.Mutex，查看源码 快照入口与缓存互斥锁"><rect x="56.0" y="81.0" width="288" height="94" rx="10" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><text x="200" y="120.8" text-anchor="middle" fill="#993f20" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">获取 sc.Mutex</text><text x="200" y="146.75" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">初始化 ClusterInfo 和 NodeList</text></a></g>
+<g class="node" data-key="nodes" data-kind="rect"><a href="#src-3" aria-label="刷新 NUMA，复制 CSI 状态，查看源码 复制节点"><rect x="416.0" y="78.0" width="368" height="100" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="600" y="109.3" text-anchor="middle" fill="#2d302e" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">刷新 NUMA，复制 CSI 状态</text><text x="600" y="133.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">仅克隆 Ready 节点</text><text x="600" y="158.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">按 RevocableZone 建辅助索引</text></a></g>
+<g class="node" data-key="queues" data-kind="rect"><a href="#src-4" aria-label="克隆所有 Queue，查看源码 复制队列"><rect x="856.0" y="81.0" width="288" height="94" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="1000" y="120.8" text-anchor="middle" fill="#2d302e" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">克隆所有 Queue</text><text x="1000" y="146.75" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">随后复制命名空间信息</text></a></g>
+<g class="node" data-key="job" data-kind="rect"><a href="#src-6" aria-label="遍历缓存中的 Job，查看源码 筛选作业"><rect x="856.0" y="235.0" width="288" height="86" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="1000" y="270.8" text-anchor="middle" fill="#2d302e" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">遍历缓存中的 Job</text><text x="1000" y="296.75" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">对每个条目单独判断</text></a></g>
+<g class="node" data-key="gate" data-kind="decision"><a href="#src-6" aria-label="有组且队列存在？，查看源码 筛选作业"><polygon points="600,210.0 785.0,278 600,346.0 415.0,278" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><text x="600" y="283.95" text-anchor="middle" fill="#993f20" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">有组且队列存在？</text></a></g>
+<g class="node" data-key="skip" data-kind="rect"><a href="#src-6" aria-label="跳过这个 Job，查看源码 筛选作业"><rect x="56.0" y="235.0" width="288" height="86" rx="10" fill="#f3f3ef" stroke="#a39f94" stroke-width="1.4"/><text x="200" y="270.8" text-anchor="middle" fill="#42453f" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">跳过这个 Job</text><text x="200" y="296.75" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">继续遍历其他条目</text></a></g>
+<g class="node" data-key="fork" data-kind="bar"><rect x="153.0" y="398.0" width="894" height="10" rx="4" fill="#2d302e" stroke="none"/></g>
+<g class="node" data-key="j0" data-kind="rect"><a href="#src-8" aria-label="cloneJob  ·  Job A，查看源码 复制任务和索引"><rect x="56.0" y="447.0" width="288" height="102" rx="10" fill="#f2eef8" stroke="#9982ab" stroke-width="1.4"/><text x="200" y="479.3" text-anchor="middle" fill="#674b81" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cloneJob  ·  Job A</text><text x="200" y="503.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">设置优先级，克隆 JobInfo</text><text x="200" y="528.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">加局部锁写入 Jobs，再 Done</text></a></g>
+<g class="node" data-key="j1" data-kind="rect"><a href="#src-8" aria-label="cloneJob  ·  Job B，查看源码 复制任务和索引"><rect x="456.0" y="447.0" width="288" height="102" rx="10" fill="#f2eef8" stroke="#9982ab" stroke-width="1.4"/><text x="600" y="479.3" text-anchor="middle" fill="#674b81" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cloneJob  ·  Job B</text><text x="600" y="503.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">设置优先级，克隆 JobInfo</text><text x="600" y="528.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">加局部锁写入 Jobs，再 Done</text></a></g>
+<g class="node" data-key="j2" data-kind="rect"><a href="#src-8" aria-label="cloneJob  ·  Job N，查看源码 复制任务和索引"><rect x="856.0" y="447.0" width="288" height="102" rx="10" fill="#f2eef8" stroke="#9982ab" stroke-width="1.4"/><text x="1000" y="479.3" text-anchor="middle" fill="#674b81" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cloneJob  ·  Job N</text><text x="1000" y="503.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">设置优先级，克隆 JobInfo</text><text x="1000" y="528.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">加局部锁写入 Jobs，再 Done</text></a></g>
+<g class="node" data-key="join" data-kind="bar"><rect x="153.0" y="588.0" width="894" height="10" rx="4" fill="#2d302e" stroke="none"/></g>
+<g class="node" data-key="finish" data-kind="rect"><a href="#src-10" aria-label="wg.Wait() 完成，解锁，查看源码 等待所有副本"><rect x="52.0" y="631.0" width="296" height="70" rx="10" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><text x="200" y="672.3" text-anchor="middle" fill="#993f20" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">wg.Wait() 完成，解锁</text></a></g>
+<g class="node" data-key="sum" data-kind="rect"><a href="#src-11" aria-label="汇总可分配资源，查看源码 挂载快照和汇总资源"><rect x="430.0" y="774.0" width="340" height="98" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><text x="600" y="815.8" text-anchor="middle" fill="#275b42" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">汇总可分配资源</text><text x="600" y="841.75" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">按节点累计 Allocatable</text></a></g>
+<g class="node" data-key="mount" data-kind="rect"><a href="#src-11" aria-label="openSession 挂载快照，查看源码 挂载快照和汇总资源"><rect x="53.0" y="774.0" width="294" height="98" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><text x="200" y="815.8" text-anchor="middle" fill="#275b42" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">openSession 挂载快照</text><text x="200" y="841.75" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">保留组状态副本，恢复节点顺序</text></a></g>
+<g class="node" data-key="view" data-kind="rect"><a href="#src-12" aria-label="OpenSession 准备插件视图，查看源码 构造插件读视图"><rect x="852.0" y="774.0" width="296" height="98" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><text x="1000" y="815.45" text-anchor="middle" fill="#275b42" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">OpenSession 准备插件视图</text><text x="1000" y="841.75" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">创建 NodeMap 和 PodLister</text></a></g>
+<text x="42" y="45" text-anchor="start" fill="#993f20" font-size="15" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">SchedulerCache.Snapshot　·　缓存锁覆盖整个区域</text>
+<text x="1155" y="45" text-anchor="end" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">按遍历顺序派发，复制可以重叠</text>
+<text x="379.5" y="267.0" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">否</text>
+<text x="612.0" y="377.0" text-anchor="start" fill="#993f20" font-size="14" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">是，wg.Add(1) 后启动 goroutine</text>
+<text x="212.0" y="742.5" text-anchor="start" fill="#275b42" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">返回快照</text></svg></div><div class="legend"><div class="keys"><span><i class="a" style="--fc:#fcebe1;--sc:#c26b47"></i>持有 sc.Mutex</span><span><i class="p" style="--fc:#f2eef8;--sc:#9982ab"></i>并行复制 Job</span><span><i class="g" style="--fc:#eaf3ec;--sc:#70977d"></i>已释放缓存锁</span><span><i class="solid" style="--fc:#ffffff;--sc:#a39e96"></i>粗横线表示分叉与汇合</span></div><a class="guide" href="#sources">定位源码 ↓</a></div></section>
+<section class="cards"><article class="card" style="--color:#b95832"><h3>先筛选，再复制</h3><p>只克隆 Ready 节点，另建可回收节点索引。Queue 在此处按全量复制，不检查 Open 或 Closed。没有 PodGroup 或找不到队列的 Job 被跳过。</p></article><article class="card" style="--color:#548168"><h3>两把锁各管一层</h3><p>sc.Mutex 保护共享缓存。并行任务计算优先级并克隆 JobInfo，只在写入 snapshot.Jobs 时争用 cloneJobLock。图中三条分支代表任意数量的有效作业。</p></article><article class="card" style="--color:#8a6c9e"><h3>排查耗时先划清边界</h3><p>作业数量、每组任务数和最慢的一次复制都可能拉长持锁区间。挂载索引、汇总资源和插件初始化在解锁后进行，耗时需分别测量。</p></article></section></div><main><section id="sources" class="sources"><div class="sectionHead"><h2>源码定位</h2><a href="#report-container">返回图表 ↑</a></div><div class="evidence"><article class="source" id="src-1"><b>快照入口与缓存互斥锁</b><div><a href="../../pkg/scheduler/cache/cache.go#L1313" target="_blank" rel="noopener">pkg/scheduler/cache/cache.go#L1313</a><code>func (sc *SchedulerCache) Snapshot() *schedulingapi.ClusterInfo</code></div></article>
+<article class="source" id="src-2"><b>输出数据结构</b><div><a href="../../pkg/scheduler/api/cluster_info.go#L24" target="_blank" rel="noopener">pkg/scheduler/api/cluster_info.go#L24</a><code>type ClusterInfo struct {</code></div></article>
+<article class="source" id="src-3"><b>复制节点</b><div><a href="../../pkg/scheduler/api/node_info.go#L194" target="_blank" rel="noopener">pkg/scheduler/api/node_info.go#L194</a><code>func (ni *NodeInfo) Clone() *NodeInfo</code></div></article>
+<article class="source" id="src-4"><b>复制队列</b><div><a href="../../pkg/scheduler/api/queue_info.go#L62" target="_blank" rel="noopener">pkg/scheduler/api/queue_info.go#L62</a><code>func (q *QueueInfo) Clone() *QueueInfo</code></div></article>
+<article class="source" id="src-5"><b>复制命名空间信息</b><div><a href="../../pkg/scheduler/api/namespace_info.go#L60" target="_blank" rel="noopener">pkg/scheduler/api/namespace_info.go#L60</a><code>func (n *NamespaceCollection) Snapshot() *NamespaceInfo</code></div></article>
+<article class="source" id="src-6"><b>筛选作业</b><div><a href="../../pkg/scheduler/cache/cache.go#L1383" target="_blank" rel="noopener">pkg/scheduler/cache/cache.go#L1383</a><code>if value.PodGroup == nil {</code></div></article>
+<article class="source" id="src-7"><b>启动作业复制</b><div><a href="../../pkg/scheduler/cache/cache.go#L1397" target="_blank" rel="noopener">pkg/scheduler/cache/cache.go#L1397</a><code>go cloneJob(value)</code></div></article>
+<article class="source" id="src-8"><b>复制任务和索引</b><div><a href="../../pkg/scheduler/api/job_info.go#L651" target="_blank" rel="noopener">pkg/scheduler/api/job_info.go#L651</a><code>func (ji *JobInfo) Clone() *JobInfo</code></div></article>
+<article class="source" id="src-9"><b>保护共享输出</b><div><a href="../../pkg/scheduler/cache/cache.go#L1371" target="_blank" rel="noopener">pkg/scheduler/cache/cache.go#L1371</a><code>cloneJobLock.Lock()</code></div></article>
+<article class="source" id="src-10"><b>等待所有副本</b><div><a href="../../pkg/scheduler/cache/cache.go#L1399" target="_blank" rel="noopener">pkg/scheduler/cache/cache.go#L1399</a><code>wg.Wait()</code></div></article>
+<article class="source" id="src-11"><b>挂载快照和汇总资源</b><div><a href="../../pkg/scheduler/framework/session.go#L112" target="_blank" rel="noopener">pkg/scheduler/framework/session.go#L112</a><code>func openSession(cache cache.Cache) *Session</code></div></article>
+<article class="source" id="src-12"><b>构造插件读视图</b><div><a href="../../pkg/scheduler/framework/framework.go#L30" target="_blank" rel="noopener">pkg/scheduler/framework/framework.go#L30</a><code>func OpenSession(cache cache.Cache, tiers []conf.Tier, configurations []conf.Configuration) *Session</code></div></article></div></section><div class="next"><a href="flowchart.html"><span>← 上一图 / 流程图</span>一次试分配何时提交或撤回</a>
+<a href="state-machine.html"><span>下一图 → / 状态流转图</span>PodGroup 的阶段如何变化</a></div></main><footer><span>Volcano · <code>f54fa9cbe</code>　源码快照</span><span><a href="volcano.drawio" download>可编辑 draw.io</a>　<a href="volcano.pdf" download>整本 PDF</a>　<a href="index.html">图集首页 ↑</a></span></footer><script>const report = document.getElementById('report-container');
+const toolbar=document.querySelector('.toolbar');
+document.addEventListener('click',e=>{if(!toolbar.contains(e.target))toolbar.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toolbar.open=false});
+function library(n) {
+  const stub=document.querySelector('#libraries').content.querySelectorAll('script')[n];
+  const loaded=()=>n===0?window.html2canvas:window.jspdf;
+  if(loaded())return Promise.resolve(true);
+  return new Promise(done=>{
+    const s=document.createElement('script');
+    for(const attr of stub.attributes)s.setAttribute(attr.name,attr.value);
+    s.onload=()=>done(!!loaded());s.onerror=()=>done(false);
+    document.head.appendChild(s);setTimeout(()=>done(false),3500);
+  });
+}
+async function render() {
+  await document.fonts.ready;
+  const svg=report.querySelector('svg');
+  const r=report.getBoundingClientRect(),pad=32;
+  if (report.clientWidth>=1050 && await library(0)) {
+    try {return await html2canvas(document.body,{scale:2,backgroundColor:'#faf9f6',useCORS:true,
+      x:r.left+scrollX-pad,y:r.top+scrollY-pad,width:r.width+pad*2,height:r.height+pad*2,
+      ignoreElements:e=>!!e.classList&&e.classList.contains('toolbar')})} catch(_){}
+  }
+  const n=svg.cloneNode(true),v=n.viewBox.baseVal;
+  n.setAttribute('width',v.width);n.setAttribute('height',v.height);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(n)],{type:'image/svg+xml;charset=UTF-8'}));
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const can=document.createElement('canvas');can.width=2*(v.width+48);can.height=2*(v.height+104);
+    const ctx=can.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#fffefc';ctx.fillRect(0,0,can.width,can.height);
+    ctx.fillStyle='#252a27';ctx.font='600 26px Inter, sans-serif';ctx.fillText(document.querySelector('h1').textContent,40,52);
+    ctx.drawImage(im,24,80);return can;
+  } finally {URL.revokeObjectURL(url)}
+}
+function savePNG(canvas){
+  const a=document.createElement('a');a.download='volcano-'+document.body.dataset.slug+'.png';a.href=canvas.toDataURL('image/png');a.click();
+}
+async function exportWith(btn,work){
+  const label=btn.textContent;btn.disabled=true;btn.textContent='准备中…';
+  try{btn.textContent=await work()||'已导出'}catch(e){btn.textContent='导出失败，请重试'}
+  finally{setTimeout(()=>{btn.disabled=false;btn.textContent=label},2000)}
+}
+function copyAsImage(btn){return exportWith(btn,async()=>{
+  const image=render();
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':image.then(c=>new Promise(ok=>c.toBlob(ok,'image/png')))})]);return '已复制'}
+  catch(_){savePNG(await image);return '已改存 PNG'}
+})}
+function downloadPNG(btn){return exportWith(btn,async()=>savePNG(await render()))}
+function downloadPDF(btn){return exportWith(btn,async()=>{
+  if(!await library(1)){toolbar.open=false;window.print();return '另存为 PDF'}
+  const c=await render(),pdf=new window.jspdf.jsPDF({orientation:c.width>c.height?'landscape':'portrait',unit:'px',format:[c.width,c.height],hotfixes:['px_scaling']});
+  pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,c.width,c.height);
+  pdf.save('volcano-'+document.body.dataset.slug+'.pdf')
+})}
+</script></body></html>

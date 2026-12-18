@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>第三个副本还在等待时，内存里有什么 · Volcano</title><template id="libraries"><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+</template>
+<style>*{box-sizing:border-box}
+:root{--paper:#faf9f6;--ink:#252a27;--muted:#64655e;--line:#e3e0d9;--accent:#a04727;--green:#34624c;--plum:#715788;--rose:#963e51;--mono:"SFMono-Regular",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main,.nav,.container,footer,.wrap{max-width:1256px;margin:0 auto;width:calc(100% - 80px)}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #c96d40;outline-offset:4px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;border-bottom:1px solid var(--line)}
+.brand,.nav a,.nav div,.group,.badge,.links,.toolbar-actions,button{display:inline-flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.5px}
+.brand i{width:27px;height:22px;background:#b95832;clip-path:polygon(0 100%,38% 0,52% 30%,66% 5%,100% 100%,78% 100%,64% 57%,52% 80%,39% 49%,21% 100%)}
+.brand small{border-left:1px solid #d5d2ca;margin-left:4px;padding-left:16px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.nav div{gap:24px}
+.links,.nav div,.toolbar,.sectionHead a,.button{font-size:14px;font-weight:550}
+.nav .home{color:var(--accent)}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.02em;line-height:1.33}
+h1{font-size:clamp(27px,2.45vw,38px);font-weight:650}
+h2{font-size:23px}h3{font-size:16px;font-weight:650}
+.header{padding:32px 0 24px}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.badge{font-size:13px;font-weight:630;letter-spacing:.045em;margin-bottom:10px;color:var(--accent)}
+.badge:before{content:'';background:#c76a47;display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 4px #fae8df;margin:0 3px 0 4px}
+.subtitle{font-size:16px;color:#55584f;max-width:1020px;margin-top:9px}
+.guide{font-size:14px;line-height:1.6;color:var(--muted)}
+code,kbd{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+.toolbar{position:relative;flex-shrink:0}
+button,summary,.button{background:white;border:1px solid #ddd9d0;border-radius:9px;padding:8px 15px;cursor:pointer;font:inherit;line-height:1.35;color:var(--ink)}
+.toolbar-toggle{font-size:22px;display:inline-flex;align-items:center;gap:8px;line-height:1;height:40px}
+.toolbar-toggle span{font-size:14px}
+.toolbar summary::-webkit-details-marker{display:none}
+.toolbar-actions{position:absolute;z-index:2;top:46px;right:0;min-width:156px;background:white;box-shadow:0 10px 30px #433b3520;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:6px}
+.toolbar-actions button,.toolbar-actions a{width:100%;white-space:nowrap;padding:11px 12px;border:none;line-height:1.25}
+.toolbar-actions button:hover,.toolbar-actions a:hover,.button:hover,summary:hover{background:#f9eee5;color:var(--accent);border-radius:8px}
+.panel,.card,.evidence,.galleryItem,.board{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel{box-shadow:0 3px 10px #52493904}
+.canvas{background:#fffefc;overflow:auto;scrollbar-color:#dcd5cc transparent;overscroll-behavior-inline:contain}
+.canvas svg{width:100%;display:block;height:auto;min-width:960px}
+.node a{cursor:pointer}
+.node a:hover>:first-child,.node a:focus-visible>:first-child{stroke:#b34f27;stroke-width:2.7}
+.node a:hover text:first-of-type{text-decoration:underline}
+.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 24px;font-size:13px;font-weight:500;color:#595b54}
+.legend .keys,.keys span{display:flex;align-items:center;gap:8px}
+.legend .keys{gap:20px;flex-wrap:wrap}
+.keys i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--fc);border:1.5px solid var(--sc)}
+.keys i.dash,.keys i.solid{border:none;border-top:2px dashed #76746b;width:21px;border-radius:0;height:1px}
+.keys i.solid{border-top-style:solid}
+.legend .guide{font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;gap:16px}
+.card{padding:20px 22px;border-radius:13px}
+.card h3{display:flex;align-items:center;gap:9px}
+.card h3:before{content:'';width:4px;height:16px;background:var(--color,var(--accent));border-radius:2px}
+.card p{font-size:14px;color:#52554f;margin-top:10px;overflow-wrap:anywhere;line-height:1.72}
+.sources{margin:36px auto 30px}
+.sectionHead{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;margin:0 0 14px;gap:10px}
+.sectionHead a{color:var(--accent)}
+.source{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:start;gap:16px;padding:17px 22px;scroll-margin-top:12vh}
+.source+.source{border-top:1px solid #eae8e1}
+.source:target{background:#fff4ea;box-shadow:inset 4px 0 #b95d37}
+.source b{font-size:14px;font-weight:600}
+.source a{color:var(--green);font:13px/1.5 var(--mono);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#cbd6c6;text-underline-offset:3px}
+.source a:hover{color:var(--accent)}
+.source code{display:block;margin-top:5px;font-size:13px;line-height:1.55}
+.next{display:flex;align-items:start;justify-content:space-between;font-size:15px;gap:16px;margin:30px 0}
+.next a:last-child{text-align:right}
+.next em,.next span{display:block;font:normal 13px/2 var(--mono);color:var(--muted)}
+footer{padding:18px 0 30px;border-top:1px solid var(--line);font-size:13px;color:#676a62;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--accent)}
+@media(max-width:860px){main,.nav,.container,footer,.wrap{width:calc(100% - 40px)}.header{padding:24px 0 20px}.cards{grid-template-columns:1fr;gap:12px}.source{grid-template-columns:1fr;gap:6px}.brand small,.nav .wide{display:none}.nav div{gap:14px}.source,.card{padding:16px 18px}.legend{padding:13px 16px}.top{align-items:flex-start}.nav{min-height:58px}.guide{font-size:13px}}
+@media(max-width:480px){.toolbar-toggle span{display:none}.toolbar-toggle{padding:6px 10px}.nav div{gap:12px}.brand{font-size:16px}.nav div,.next{font-size:13px}.subtitle{font-size:15px}h1{font-size:25px}.card p{font-size:14px}.keys span{font-size:12px}.nav .home{font-size:0}.nav .home:after{content:"目录";font-size:13px}.next a{max-width:49%}}
+@media print{.toolbar,.nav,.next,.sources,footer,.legend .guide{display:none!important}.container,main{width:100%;max-width:none}.canvas{overflow:visible}.canvas svg{min-width:0}.cards{grid-template-columns:repeat(3,1fr)}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.panel,.card{break-inside:avoid}.source{break-inside:avoid}}
+</style></head><body data-slug="object">
+<nav class="nav"><a class="brand" href="index.html"><i aria-hidden="true"></i>Volcano <small>开发者架构图集</small></a><div><a class="home" href="index.html#catalog">全部图表</a><a href="class.html">← 上一图</a><a href="flowchart.html">下一图 →</a></div></nav><div class="container" id="report-container"><header class="header"><div class="badge">对象图　 /　Volcano</div><div class="top"><h1>第三个副本还在等待时，内存里有什么</h1><details class="toolbar"><summary class="toolbar-toggle" aria-label="导出图表"><span>导出</span> ⋯</summary><div class="toolbar-actions"><button type="button" onclick="copyAsImage(this)">复制图片</button><button type="button" onclick="downloadPNG(this)">下载 PNG</button><button type="button" onclick="downloadPDF(this)">下载此页 PDF</button><a href="volcano.drawio" download>源文件 draw.io</a></div></details></div><p class="subtitle">假设 ml 命名空间的一个训练作业有 3 个 worker，各请求 2 核，最少需要 2 个成员，未另设角色门槛。图中停在第二次 Allocate 成功、Commit 尚未开始的一刻。</p></header>
+<section class="panel"><div class="canvas" tabindex="0" aria-label="可横向滚动的对象图"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 862" role="img" aria-labelledby="object-title object-desc" id="figure-object"><title id="object-title">第三个副本还在等待时，内存里有什么</title><desc id="object-desc">同一轮 Session 中，JobInfo 的前两个成员处于 Allocated，节点各保留一个副本。第三个成员 Pending。Statement 中有两条分配记录，尚未投递到缓存的绑定通道。</desc><defs>
+<marker id="object-a-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#b95832" stroke="#b95832" stroke-width="1.3"/></marker>
+<marker id="object-g-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#548168" stroke="#548168" stroke-width="1.3"/></marker>
+<marker id="object-p-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#8a6c9e" stroke="#8a6c9e" stroke-width="1.3"/></marker>
+<marker id="object-n-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#76746b" stroke="#76746b" stroke-width="1.3"/></marker>
+</defs><path fill="#fffefc" d="M0 0H1200V862H0Z"/>
+<rect class="zone" x="847" y="238" width="314" height="140" rx="12" fill="#f7f7f3" stroke="none" stroke-width="1.15"/>
+<path class="connector" data-from="s" data-to="q" d="M 443 100 L 353 100" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#object-g-arrow)"></path>
+<path class="connector" data-from="st" data-to="s" d="M 847 100 L 757 100" stroke="#b95832" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none" marker-end="url(#object-a-arrow)"></path>
+<path class="connector" data-from="s" data-to="j" d="M 600 170 L 600 238" stroke="#b95832" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none" marker-end="url(#object-a-arrow)"></path>
+<path class="connector" data-from="j" data-to="pg" d="M 443 308 L 353 308" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#object-p-arrow)"></path>
+<path class="connector" data-from="j" data-to="t0" d="M 515.22 378 L 515.22 414 Q 515.22 422 507.22 422 L 204 422 Q 196 422 196 430 L 196 466" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#object-n-arrow)"></path>
+<path class="connector" data-from="j" data-to="t1" d="M 600 378 L 600 466" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#object-n-arrow)"></path>
+<path class="connector" data-from="j" data-to="t2" d="M 684.78 378 L 684.78 414 Q 684.78 422 692.78 422 L 996 422 Q 1004 422 1004 430 L 1004 466" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#object-n-arrow)"></path>
+<path class="connector" data-from="t0" data-to="a" d="M 196 606 L 196 684" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" stroke-dasharray="6 5" marker-end="url(#object-g-arrow)"></path>
+<path class="connector" data-from="t1" data-to="b" d="M 600 606 L 600 684" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" stroke-dasharray="6 5" marker-end="url(#object-g-arrow)"></path>
+<path class="connector" data-from="t2" data-to="rest" d="M 1004 606 L 1004 702" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#object-n-arrow)"></path>
+<g class="node" data-key="q" data-kind="obj"><a href="#src-2" aria-label="q : QueueInfo，查看源码 队列标识"><rect x="39.0" y="30.0" width="314" height="140" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><path d="M 39.0 72.0 H 353.0" stroke="#70977d" stroke-width="1.1"/><text x="196" y="58.0" text-anchor="middle" fill="#275b42" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" text-decoration="underline">q : QueueInfo</text><text x="54.0" y="98.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">UID = &quot;research&quot;</text><text x="54.0" y="121.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Name = &quot;research&quot;</text><text x="54.0" y="144.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Weight = 1</text></a></g>
+<g class="node" data-key="s" data-kind="obj"><a href="#src-1" aria-label="s : Session，查看源码 本轮索引"><rect x="443.0" y="30.0" width="314" height="140" rx="10" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><path d="M 443.0 72.0 H 757.0" stroke="#c26b47" stroke-width="1.1"/><text x="600" y="58.0" text-anchor="middle" fill="#993f20" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" text-decoration="underline">s : Session</text><text x="458.0" y="98.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Queues[&quot;research&quot;] = q</text><text x="458.0" y="121.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Jobs[&quot;ml/train-pg&quot;] = j</text><text x="458.0" y="144.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Nodes = {node-a, node-b}</text></a></g>
+<g class="node" data-key="st" data-kind="obj"><a href="#src-3" aria-label="stmt : Statement，查看源码 操作记录"><rect x="847.0" y="30.0" width="314" height="140" rx="10" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><path d="M 847.0 72.0 H 1161.0" stroke="#c26b47" stroke-width="1.1"/><text x="1004" y="58.0" text-anchor="middle" fill="#993f20" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" text-decoration="underline">stmt : Statement</text><text x="862.0" y="98.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">ssn = s</text><text x="862.0" y="121.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">operations[0] = Allocate → t0</text><text x="862.0" y="144.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">operations[1] = Allocate → t1</text></a></g>
+<g class="node" data-key="pg" data-kind="obj"><a href="#src-4" aria-label="pg : PodGroup，查看源码 关联 PodGroup"><rect x="39.0" y="238.0" width="314" height="140" rx="10" fill="#f2eef8" stroke="#9982ab" stroke-width="1.4"/><path d="M 39.0 280.0 H 353.0" stroke="#9982ab" stroke-width="1.1"/><text x="196" y="266.0" text-anchor="middle" fill="#674b81" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" text-decoration="underline">pg : PodGroup</text><text x="54.0" y="306.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Spec.Queue = &quot;research&quot;</text><text x="54.0" y="329.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Spec.MinMember = 2</text><text x="54.0" y="352.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Status.Phase = Inqueue</text></a></g>
+<g class="node" data-key="j" data-kind="obj"><a href="#src-5" aria-label="j : JobInfo，查看源码 按命名空间和组名构造 JobID"><rect x="443.0" y="238.0" width="314" height="140" rx="10" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><path d="M 443.0 280.0 H 757.0" stroke="#c26b47" stroke-width="1.1"/><text x="600" y="266.0" text-anchor="middle" fill="#993f20" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" text-decoration="underline">j : JobInfo</text><text x="458.0" y="306.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Queue = &quot;research&quot;</text><text x="458.0" y="329.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">MinAvailable = 2</text><text x="458.0" y="352.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Tasks = {t0, t1, t2}</text></a></g>
+<g class="node" data-key="t0" data-kind="obj"><a href="#src-7" aria-label="t0 : TaskInfo，查看源码 记录成功的分配"><rect x="39.0" y="466.0" width="314" height="140" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><path d="M 39.0 508.0 H 353.0" stroke="#a39e96" stroke-width="1.1"/><text x="196" y="494.0" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" text-decoration="underline">t0 : TaskInfo</text><text x="54.0" y="534.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Name = &quot;train-worker-0&quot;</text><text x="54.0" y="557.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Status = Allocated</text><text x="54.0" y="580.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">NodeName = &quot;node-a&quot;</text></a></g>
+<g class="node" data-key="t1" data-kind="obj"><a href="#src-7" aria-label="t1 : TaskInfo，查看源码 记录成功的分配"><rect x="443.0" y="466.0" width="314" height="140" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><path d="M 443.0 508.0 H 757.0" stroke="#a39e96" stroke-width="1.1"/><text x="600" y="494.0" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" text-decoration="underline">t1 : TaskInfo</text><text x="458.0" y="534.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Name = &quot;train-worker-1&quot;</text><text x="458.0" y="557.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Status = Allocated</text><text x="458.0" y="580.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">NodeName = &quot;node-b&quot;</text></a></g>
+<g class="node" data-key="t2" data-kind="obj"><a href="#src-6" aria-label="t2 : TaskInfo，查看源码 任务状态与节点名"><rect x="847.0" y="466.0" width="314" height="140" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><path d="M 847.0 508.0 H 1161.0" stroke="#a39e96" stroke-width="1.1"/><text x="1004" y="494.0" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" text-decoration="underline">t2 : TaskInfo</text><text x="862.0" y="534.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Name = &quot;train-worker-2&quot;</text><text x="862.0" y="557.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Status = Pending</text><text x="862.0" y="580.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">NodeName = &quot;&quot;</text></a></g>
+<g class="node" data-key="a" data-kind="obj"><a href="#src-8" aria-label="node-a : NodeInfo，查看源码 节点保存任务副本"><rect x="39.0" y="684.0" width="314" height="140" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><path d="M 39.0 726.0 H 353.0" stroke="#70977d" stroke-width="1.1"/><text x="196" y="712.0" text-anchor="middle" fill="#275b42" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" text-decoration="underline">node-a : NodeInfo</text><text x="54.0" y="752.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Idle.MilliCPU = 0</text><text x="54.0" y="775.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Used.MilliCPU = 2000</text><text x="54.0" y="798.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Tasks = {t0 的副本}</text></a></g>
+<g class="node" data-key="b" data-kind="obj"><a href="#src-8" aria-label="node-b : NodeInfo，查看源码 节点保存任务副本"><rect x="443.0" y="684.0" width="314" height="140" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><path d="M 443.0 726.0 H 757.0" stroke="#70977d" stroke-width="1.1"/><text x="600" y="712.0" text-anchor="middle" fill="#275b42" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif" text-decoration="underline">node-b : NodeInfo</text><text x="458.0" y="752.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Idle.MilliCPU = 0</text><text x="458.0" y="775.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Used.MilliCPU = 2000</text><text x="458.0" y="798.0" text-anchor="start" fill="#2d302e" font-size="14" font-weight="400" font-family="SFMono-Regular, Menlo, Consolas, PingFang SC, Microsoft YaHei, monospace">Tasks = {t1 的副本}</text></a></g>
+<g class="node" data-key="rest" data-kind="rect"><a href="#src-11" aria-label="暂未分配节点，查看源码 重新放回作业队列并提交"><rect x="847.0" y="702.0" width="314" height="104" rx="10" fill="#f3f3ef" stroke="#a39f94" stroke-width="1.4" stroke-dasharray="6 4"/><text x="1004" y="735.3" text-anchor="middle" fill="#42453f" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">暂未分配节点</text><text x="1004" y="759.6" text-anchor="middle" fill="#605e57" font-size="16" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">仍在待调度任务中</text><text x="1004" y="784.6" text-anchor="middle" fill="#605e57" font-size="16" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">等作业再次被选中</text></a></g>
+<text x="867" y="265" text-anchor="start" fill="#42453f" font-size="15" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">状态索引  ·  j.TaskStatusIndex</text>
+<text x="867" y="300" text-anchor="start" fill="#993f20" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">Allocated　→　t0、t1</text>
+<text x="867" y="335" text-anchor="start" fill="#605e57" font-size="17" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">Pending　 →　t2</text>
+<text x="398.0" y="89.0" text-anchor="middle" fill="#275b42" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">Queues</text>
+<text x="802.0" y="89.0" text-anchor="middle" fill="#993f20" font-size="14" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">ssn</text>
+<text x="612.0" y="209.0" text-anchor="start" fill="#993f20" font-size="14" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">Jobs</text>
+<text x="398.0" y="297.0" text-anchor="middle" fill="#674b81" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">组约束</text>
+<text x="612.0" y="427.0" text-anchor="start" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">成员</text>
+<text x="208.0" y="650.0" text-anchor="start" fill="#275b42" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">复制并扣减空闲资源</text>
+<text x="612.0" y="650.0" text-anchor="start" fill="#275b42" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">复制并扣减空闲资源</text>
+<text x="1016.0" y="659.0" text-anchor="start" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">后续处理</text></svg></div><div class="legend"><div class="keys"><span><i class="a" style="--fc:#fcebe1;--sc:#c26b47"></i>会话内暂存</span><span><i class="g" style="--fc:#eaf3ec;--sc:#70977d"></i>资源与节点</span><span><i class="p" style="--fc:#f2eef8;--sc:#9982ab"></i>组约束</span><span><i class="dash" style="--fc:#ffffff;--sc:#a39e96"></i>任务副本</span><span><i class="solid" style="--fc:#ffffff;--sc:#a39e96"></i>包含或引用</span></div><a class="guide" href="#sources">定位源码 ↓</a></div></section>
+<section class="cards"><article class="card" style="--color:#b95832"><h3>作业键来自 PodGroup</h3><p>这里用 train-pg 代指组名。JobID 取自 Pod 的命名空间和组名注解。队列通过 QueueID 关联，图中的实例名和资源量仅用于演示。</p></article><article class="card" style="--color:#548168"><h3>节点单独记账</h3><p>NodeInfo.AddTask 复制任务，用副本更新节点账本。假设两台节点各有 2 核空闲，此时各扣 2 核。API 中的 Pod 仍未完成绑定。</p></article><article class="card" style="--color:#8a6c9e"><h3>先到门槛，余下继续排队</h3><p>本例 ReadyTaskNum() 为 2，gang 放行。allocate 会把仍有待调度任务的 Job 放回堆，再提交两条记录。第三个成员稍后仍可获选。</p></article></section></div><main><section id="sources" class="sources"><div class="sectionHead"><h2>源码定位</h2><a href="#report-container">返回图表 ↑</a></div><div class="evidence"><article class="source" id="src-1"><b>本轮索引</b><div><a href="../../pkg/scheduler/framework/session.go#L48" target="_blank" rel="noopener">pkg/scheduler/framework/session.go#L48</a><code>type Session struct {</code></div></article>
+<article class="source" id="src-2"><b>队列标识</b><div><a href="../../pkg/scheduler/api/queue_info.go#L30" target="_blank" rel="noopener">pkg/scheduler/api/queue_info.go#L30</a><code>type QueueInfo struct {</code></div></article>
+<article class="source" id="src-3"><b>操作记录</b><div><a href="../../pkg/scheduler/framework/statement.go#L47" target="_blank" rel="noopener">pkg/scheduler/framework/statement.go#L47</a><code>type Statement struct {</code></div></article>
+<article class="source" id="src-4"><b>关联 PodGroup</b><div><a href="../../pkg/scheduler/api/job_info.go#L401" target="_blank" rel="noopener">pkg/scheduler/api/job_info.go#L401</a><code>func (ji *JobInfo) SetPodGroup(pg *PodGroup)</code></div></article>
+<article class="source" id="src-5"><b>按命名空间和组名构造 JobID</b><div><a href="../../pkg/scheduler/api/job_info.go#L147" target="_blank" rel="noopener">pkg/scheduler/api/job_info.go#L147</a><code>func getJobID(pod *v1.Pod) JobID</code></div></article>
+<article class="source" id="src-6"><b>任务状态与节点名</b><div><a href="../../pkg/scheduler/api/job_info.go#L73" target="_blank" rel="noopener">pkg/scheduler/api/job_info.go#L73</a><code>type TransactionContext struct {</code></div></article>
+<article class="source" id="src-7"><b>记录成功的分配</b><div><a href="../../pkg/scheduler/framework/statement.go#L250" target="_blank" rel="noopener">pkg/scheduler/framework/statement.go#L250</a><code>func (s *Statement) Allocate(task *api.TaskInfo, nodeInfo *api.NodeInfo) (err error)</code></div></article>
+<article class="source" id="src-8"><b>节点保存任务副本</b><div><a href="../../pkg/scheduler/api/node_info.go#L396" target="_blank" rel="noopener">pkg/scheduler/api/node_info.go#L396</a><code>func (ni *NodeInfo) AddTask(task *TaskInfo) error</code></div></article>
+<article class="source" id="src-9"><b>统计已就绪成员</b><div><a href="../../pkg/scheduler/api/job_info.go#L789" target="_blank" rel="noopener">pkg/scheduler/api/job_info.go#L789</a><code>func (ji *JobInfo) ReadyTaskNum() int32</code></div></article>
+<article class="source" id="src-10"><b>判断最低成员数</b><div><a href="../../pkg/scheduler/api/job_info.go#L1032" target="_blank" rel="noopener">pkg/scheduler/api/job_info.go#L1032</a><code>func (ji *JobInfo) IsReady() bool</code></div></article>
+<article class="source" id="src-11"><b>重新放回作业队列并提交</b><div><a href="../../pkg/scheduler/actions/allocate/allocate.go#L187" target="_blank" rel="noopener">pkg/scheduler/actions/allocate/allocate.go#L187</a><code>func (alloc *Action) allocateResourcesForTasks(tasks *util.PriorityQueue, job *api.JobInfo, jobs *util.PriorityQueue, queue *api.QueueInfo, allNodes []*api.NodeInfo)</code></div></article>
+<article class="source" id="src-12"><b>把分配项交给缓存</b><div><a href="../../pkg/scheduler/framework/statement.go#L336" target="_blank" rel="noopener">pkg/scheduler/framework/statement.go#L336</a><code>func (s *Statement) allocate(task *api.TaskInfo) error</code></div></article></div></section><div class="next"><a href="class.html"><span>← 上一图 / 类图</span>调度框架的接口与核心类型</a>
+<a href="flowchart.html"><span>下一图 → / 流程图</span>一次试分配何时提交或撤回</a></div></main><footer><span>Volcano · <code>f54fa9cbe</code>　源码快照</span><span><a href="volcano.drawio" download>可编辑 draw.io</a>　<a href="volcano.pdf" download>整本 PDF</a>　<a href="index.html">图集首页 ↑</a></span></footer><script>const report = document.getElementById('report-container');
+const toolbar=document.querySelector('.toolbar');
+document.addEventListener('click',e=>{if(!toolbar.contains(e.target))toolbar.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toolbar.open=false});
+function library(n) {
+  const stub=document.querySelector('#libraries').content.querySelectorAll('script')[n];
+  const loaded=()=>n===0?window.html2canvas:window.jspdf;
+  if(loaded())return Promise.resolve(true);
+  return new Promise(done=>{
+    const s=document.createElement('script');
+    for(const attr of stub.attributes)s.setAttribute(attr.name,attr.value);
+    s.onload=()=>done(!!loaded());s.onerror=()=>done(false);
+    document.head.appendChild(s);setTimeout(()=>done(false),3500);
+  });
+}
+async function render() {
+  await document.fonts.ready;
+  const svg=report.querySelector('svg');
+  const r=report.getBoundingClientRect(),pad=32;
+  if (report.clientWidth>=1050 && await library(0)) {
+    try {return await html2canvas(document.body,{scale:2,backgroundColor:'#faf9f6',useCORS:true,
+      x:r.left+scrollX-pad,y:r.top+scrollY-pad,width:r.width+pad*2,height:r.height+pad*2,
+      ignoreElements:e=>!!e.classList&&e.classList.contains('toolbar')})} catch(_){}
+  }
+  const n=svg.cloneNode(true),v=n.viewBox.baseVal;
+  n.setAttribute('width',v.width);n.setAttribute('height',v.height);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(n)],{type:'image/svg+xml;charset=UTF-8'}));
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const can=document.createElement('canvas');can.width=2*(v.width+48);can.height=2*(v.height+104);
+    const ctx=can.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#fffefc';ctx.fillRect(0,0,can.width,can.height);
+    ctx.fillStyle='#252a27';ctx.font='600 26px Inter, sans-serif';ctx.fillText(document.querySelector('h1').textContent,40,52);
+    ctx.drawImage(im,24,80);return can;
+  } finally {URL.revokeObjectURL(url)}
+}
+function savePNG(canvas){
+  const a=document.createElement('a');a.download='volcano-'+document.body.dataset.slug+'.png';a.href=canvas.toDataURL('image/png');a.click();
+}
+async function exportWith(btn,work){
+  const label=btn.textContent;btn.disabled=true;btn.textContent='准备中…';
+  try{btn.textContent=await work()||'已导出'}catch(e){btn.textContent='导出失败，请重试'}
+  finally{setTimeout(()=>{btn.disabled=false;btn.textContent=label},2000)}
+}
+function copyAsImage(btn){return exportWith(btn,async()=>{
+  const image=render();
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':image.then(c=>new Promise(ok=>c.toBlob(ok,'image/png')))})]);return '已复制'}
+  catch(_){savePNG(await image);return '已改存 PNG'}
+})}
+function downloadPNG(btn){return exportWith(btn,async()=>savePNG(await render()))}
+function downloadPDF(btn){return exportWith(btn,async()=>{
+  if(!await library(1)){toolbar.open=false;window.print();return '另存为 PDF'}
+  const c=await render(),pdf=new window.jspdf.jsPDF({orientation:c.width>c.height?'landscape':'portrait',unit:'px',format:[c.width,c.height],hotfixes:['px_scaling']});
+  pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,c.width,c.height);
+  pdf.save('volcano-'+document.body.dataset.slug+'.pdf')
+})}
+</script></body></html>

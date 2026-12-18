@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="425" viewBox="0 0 1080 425" role="img" aria-labelledby="name" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title id="name">两个同优先级队列，下一次谁先出堆？。只看 CPU，共 12 核。A、B 权重为 1 和 2，需求分别为 2 和 12 核。无额外保障或容量限制。</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#627c8f"/></marker></defs>
+<rect x="1" y="1" width="1078" height="423" rx="15" fill="#fff" stroke="#d5e0eb"/>
+<text x="30" y="43" text-anchor="start" fill="#122c43" font-weight="650" font-size="26">两个同优先级队列，下一次谁先出堆？</text>
+<text x="30" y="75" text-anchor="start" fill="#415b70" font-weight="400" font-size="17">只看 CPU，共 12 核。A、B 权重为 1 和 2，需求分别为 2 和 12 核。无额外保障或容量限制。</text>
+<text x="30" y="131" text-anchor="start" fill="#122c43" font-weight="600" font-size="18">按权重初分</text>
+<rect x="200" y="104" width="193" height="40" rx="6" fill="#175595" stroke="none"/>
+<rect x="396" y="104" width="389" height="40" rx="6" fill="#066758" stroke="none"/>
+<text x="296" y="131" text-anchor="middle" fill="white" font-weight="650" font-size="18">A  4</text>
+<text x="590" y="131" text-anchor="middle" fill="white" font-weight="650" font-size="18">B  8</text>
+<text x="811" y="131" text-anchor="start" fill="#415b70" font-weight="500" font-size="17">A 的需求只有 2 核</text>
+<text x="30" y="188" text-anchor="start" fill="#122c43" font-weight="600" font-size="18">按需求截断</text>
+<rect x="200" y="161" width="95" height="40" rx="6" fill="#175595" stroke="none"/>
+<rect x="298" y="161" width="389" height="40" rx="6" fill="#066758" stroke="none"/>
+<rect x="690" y="161" width="95" height="40" rx="6" fill="#e1e8ef" stroke="none"/>
+<text x="247" y="188" text-anchor="middle" fill="white" font-weight="650" font-size="18">A  2</text>
+<text x="492" y="188" text-anchor="middle" fill="white" font-weight="650" font-size="18">B  8</text>
+<text x="811" y="188" text-anchor="start" fill="#415b70" font-weight="500" font-size="17">剩下 2 核可再分</text>
+<text x="30" y="245" text-anchor="start" fill="#122c43" font-weight="600" font-size="18">本轮 deserved</text>
+<rect x="200" y="218" width="95" height="40" rx="6" fill="#175595" stroke="none"/>
+<rect x="298" y="218" width="487" height="40" rx="6" fill="#066758" stroke="none"/>
+<text x="247" y="245" text-anchor="middle" fill="white" font-weight="650" font-size="18">A  2</text>
+<text x="541" y="245" text-anchor="middle" fill="white" font-weight="650" font-size="18">B  10</text>
+<text x="811" y="245" text-anchor="start" fill="#415b70" font-weight="500" font-size="17">A 得 2 核，B 得 10 核</text>
+<rect x="30" y="279" width="300" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="180" y="310" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">A 已用 1 核</text>
+<text x="180" y="337" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">share = 1 / 2 = 50%</text>
+<rect x="372" y="279" width="300" height="76" rx="10" fill="#d9f4ed" stroke="none"/>
+<text x="522" y="310" text-anchor="middle" fill="#066758" font-weight="650" font-size="20">B 已用 2 核</text>
+<text x="522" y="337" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">share = 2 / 10 = 20%</text>
+<rect x="733" y="279" width="317" height="76" rx="10" fill="#d9f4ed" stroke="none"/>
+<text x="891.5" y="310" text-anchor="middle" fill="#066758" font-weight="650" font-size="20">先选 B</text>
+<text x="891.5" y="337" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">若再分 4 核，B 升到 60%</text>
+<path d="M672 317H726" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M30 376H1050" stroke="#edf1f7" fill="none" stroke-linejoin="round" stroke-width="2"/>
+<text x="30" y="406" text-anchor="start" fill="#415b70" font-weight="400" font-size="15">plugins/proportion/proportion.go  176–263 · 368–390 · 400–412     /     actions/allocate/allocate.go  179–183</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="486" viewBox="0 0 1080 486" role="img" aria-labelledby="name" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title id="name">驱逐决定在哪一步交给缓存？。可选 Action。图中从已通过受害者筛选的任务开始，省略驱逐失败和任务不足的分支。</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#627c8f"/></marker></defs>
+<rect x="1" y="1" width="1078" height="484" rx="15" fill="#fff" stroke="#d5e0eb"/>
+<text x="30" y="43" text-anchor="start" fill="#122c43" font-weight="650" font-size="26">驱逐决定在哪一步交给缓存？</text>
+<text x="30" y="75" text-anchor="start" fill="#415b70" font-weight="400" font-size="17">可选 Action。图中从已通过受害者筛选的任务开始，省略驱逐失败和任务不足的分支。</text>
+<text x="183" y="119" text-anchor="middle" fill="#624399" font-weight="650" font-size="20">preempt · 同队列跨 Job</text>
+<rect x="34" y="141" width="298" height="76" rx="10" fill="#eee8ff" stroke="none"/>
+<text x="183" y="172" text-anchor="middle" fill="#624399" font-weight="650" font-size="20">Statement.Evict</text>
+<text x="183" y="199" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">本轮先记 Releasing</text>
+<path d="M183 217V242" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="34" y="249" width="298" height="76" rx="10" fill="#eee8ff" stroke="none"/>
+<text x="183" y="280" text-anchor="middle" fill="#624399" font-weight="650" font-size="20">JobPipelined 通过才提交</text>
+<text x="183" y="307" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">否则 Discard 撤销</text>
+<path d="M183 325V355" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<text x="540" y="119" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">preempt · 同 Job</text>
+<rect x="391" y="141" width="298" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="540" y="172" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">Statement.Evict</text>
+<text x="540" y="199" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">本轮先记 Releasing</text>
+<path d="M540 217V242" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="391" y="249" width="298" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="540" y="280" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">每个请求独立 Commit</text>
+<text x="540" y="307" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">没有左侧的成组提交检查</text>
+<path d="M540 325V355" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<text x="897" y="119" text-anchor="middle" fill="#91550d" font-weight="650" font-size="20">reclaim · 跨队列</text>
+<rect x="748" y="141" width="298" height="76" rx="10" fill="#fff1d8" stroke="none"/>
+<text x="897" y="172" text-anchor="middle" fill="#91550d" font-weight="650" font-size="20">Session.Evict</text>
+<text x="897" y="199" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">逐个直接调用缓存</text>
+<path d="M897 217V242" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="748" y="249" width="298" height="76" rx="8" fill="#f6f9fc" stroke="none"/>
+<text x="897" y="280" text-anchor="middle" fill="#122c43" font-weight="600" font-size="18">再看累计回收量</text>
+<text x="897" y="307" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">足够才尝试 Session.Pipeline</text>
+<path d="M1046 179H1060V345H900V355" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="34" y="361" width="1012" height="57" rx="10" fill="#d9f4ed" stroke="none"/>
+<text x="540" y="397" text-anchor="middle" fill="#066758" font-weight="650" font-size="19">SchedulerCache.Evict   →   异步调用 defaultEvictor.Evict   →   状态更新成功后 Delete Pod</text>
+<path d="M30 437H1050" stroke="#edf1f7" fill="none" stroke-linejoin="round" stroke-width="2"/>
+<text x="30" y="467" text-anchor="start" fill="#415b70" font-weight="400" font-size="15">actions/preempt/preempt.go  114–164 · 189–215     /     actions/reclaim/reclaim.go  185–219     /     cache/cache.go  227–256 · 859–900</text>
+</svg>

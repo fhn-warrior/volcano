@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="463" viewBox="0 0 1080 463" role="img" aria-labelledby="name" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title id="name">为什么 4 核空闲仍然无法启动两个 worker？。每格 1 核，每台节点 4 核。每个 worker 必须在同一节点取得 2 核，组门槛为 2。</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#627c8f"/></marker></defs>
+<rect x="1" y="1" width="1078" height="461" rx="15" fill="#fff" stroke="#d5e0eb"/>
+<text x="30" y="43" text-anchor="start" fill="#122c43" font-weight="650" font-size="26">为什么 4 核空闲仍然无法启动两个 worker？</text>
+<text x="30" y="75" text-anchor="start" fill="#415b70" font-weight="400" font-size="17">每格 1 核，每台节点 4 核。每个 worker 必须在同一节点取得 2 核，组门槛为 2。</text>
+<rect x="32" y="96" width="20" height="20" rx="3" fill="#bccbd8" stroke="#aac2cf"/>
+<text x="62" y="112" text-anchor="start" fill="#415b70" font-weight="500" font-size="16">已有占用</text>
+<rect x="188" y="96" width="20" height="20" rx="3" fill="#e0f5ff" stroke="#aac2cf"/>
+<text x="218" y="112" text-anchor="start" fill="#415b70" font-weight="500" font-size="16">可用</text>
+<rect x="344" y="96" width="20" height="20" rx="3" fill="#066758" stroke="#aac2cf"/>
+<text x="374" y="112" text-anchor="start" fill="#415b70" font-weight="500" font-size="16">本次试放</text>
+<text x="247" y="157" text-anchor="middle" fill="#415b70" font-weight="600" font-size="17">节点一</text>
+<text x="443" y="157" text-anchor="middle" fill="#415b70" font-weight="600" font-size="17">节点二</text>
+<text x="639" y="157" text-anchor="middle" fill="#415b70" font-weight="600" font-size="17">节点三</text>
+<text x="33" y="202" text-anchor="start" fill="#415b70" font-weight="650" font-size="18">会话 B</text>
+<rect x="165" y="177" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="207" y="177" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="249" y="177" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<rect x="291" y="177" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<rect x="361" y="177" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="403" y="177" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="445" y="177" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="487" y="177" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<rect x="557" y="177" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="599" y="177" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="641" y="177" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="683" y="177" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<text x="796" y="202" text-anchor="start" fill="#415b70" font-weight="650" font-size="19">空闲 2 + 1 + 1 核</text>
+<text x="33" y="261" text-anchor="start" fill="#a83832" font-weight="650" font-size="18">试放 1 个</text>
+<rect x="165" y="236" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="207" y="236" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="249" y="236" width="38" height="35" rx="5" fill="#066758" stroke="#b5c8d6"/>
+<rect x="291" y="236" width="38" height="35" rx="5" fill="#066758" stroke="#b5c8d6"/>
+<rect x="361" y="236" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="403" y="236" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="445" y="236" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="487" y="236" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<rect x="557" y="236" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="599" y="236" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="641" y="236" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="683" y="236" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<text x="796" y="261" text-anchor="start" fill="#a83832" font-weight="650" font-size="19">还差 1 个，撤回</text>
+<text x="33" y="320" text-anchor="start" fill="#415b70" font-weight="650" font-size="18">会话 C</text>
+<rect x="165" y="295" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="207" y="295" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="249" y="295" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<rect x="291" y="295" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<rect x="361" y="295" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="403" y="295" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="445" y="295" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<rect x="487" y="295" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<rect x="557" y="295" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="599" y="295" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="641" y="295" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="683" y="295" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<text x="796" y="320" text-anchor="start" fill="#415b70" font-weight="650" font-size="19">节点二多出 1 核</text>
+<text x="33" y="379" text-anchor="start" fill="#066758" font-weight="650" font-size="18">试放 2 个</text>
+<rect x="165" y="354" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="207" y="354" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="249" y="354" width="38" height="35" rx="5" fill="#066758" stroke="#b5c8d6"/>
+<rect x="291" y="354" width="38" height="35" rx="5" fill="#066758" stroke="#b5c8d6"/>
+<rect x="361" y="354" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="403" y="354" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="445" y="354" width="38" height="35" rx="5" fill="#066758" stroke="#b5c8d6"/>
+<rect x="487" y="354" width="38" height="35" rx="5" fill="#066758" stroke="#b5c8d6"/>
+<rect x="557" y="354" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="599" y="354" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="641" y="354" width="38" height="35" rx="5" fill="#bccbd8" stroke="#b5c8d6"/>
+<rect x="683" y="354" width="38" height="35" rx="5" fill="#e0f5ff" stroke="#b5c8d6"/>
+<text x="796" y="379" text-anchor="start" fill="#066758" font-weight="650" font-size="19">达到门槛，提交</text>
+<path d="M30 282H1050" stroke="#e5ebf2" fill="none" stroke-linejoin="round" stroke-width="2"/>
+<path d="M30 414H1050" stroke="#edf1f7" fill="none" stroke-linejoin="round" stroke-width="2"/>
+<text x="30" y="444" text-anchor="start" fill="#415b70" font-weight="400" font-size="15">源码推演，未计其他约束     /     actions/allocate/allocate.go  234–265 · 294–342 · 345–353     /     api/job_info.go  850–887</text>
+</svg>

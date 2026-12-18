@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="435" viewBox="0 0 1080 435" role="img" aria-labelledby="name" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title id="name">本次试分配结束后，Statement 有三个出口。先检查 JobReady。只有它返回 false，才继续检查 JobPipelined。图中只追踪普通 allocate。</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#627c8f"/></marker></defs>
+<rect x="1" y="1" width="1078" height="433" rx="15" fill="#fff" stroke="#d5e0eb"/>
+<text x="30" y="43" text-anchor="start" fill="#122c43" font-weight="650" font-size="26">本次试分配结束后，Statement 有三个出口</text>
+<text x="30" y="75" text-anchor="start" fill="#415b70" font-weight="400" font-size="17">先检查 JobReady。只有它返回 false，才继续检查 JobPipelined。图中只追踪普通 allocate。</text>
+<rect x="34" y="107" width="298" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="183" y="138" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">JobReady 通过</text>
+<text x="183" y="165" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">角色与总数都够</text>
+<rect x="392" y="107" width="298" height="76" rx="10" fill="#eee8ff" stroke="none"/>
+<text x="541" y="138" text-anchor="middle" fill="#624399" font-weight="650" font-size="20">JobPipelined 通过</text>
+<text x="541" y="165" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">把 Pipelined 也算上</text>
+<rect x="750" y="107" width="298" height="76" rx="10" fill="#eaf0f6" stroke="none"/>
+<text x="899" y="138" text-anchor="middle" fill="#122c43" font-weight="650" font-size="20">两次检查都没通过</text>
+<text x="899" y="165" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">未来资源仍凑不齐</text>
+<path d="M332 145H385" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M690 145H743" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<text x="362" y="132" text-anchor="middle" fill="#415b70" font-weight="600" font-size="16">否</text>
+<text x="720" y="132" text-anchor="middle" fill="#415b70" font-weight="600" font-size="16">否</text>
+<path d="M183 183V241" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<text x="206" y="218" text-anchor="middle" fill="#415b70" font-weight="600" font-size="16">是</text>
+<rect x="34" y="248" width="298" height="116" rx="12" fill="#d9f4ed" stroke="none"/>
+<text x="183" y="282" text-anchor="middle" fill="#066758" font-weight="650" font-size="22">Commit</text>
+<text x="183" y="315" text-anchor="middle" fill="#122c43" font-weight="500" font-size="17">顺序处理成功记录的操作</text>
+<text x="183" y="343" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">Allocate → AddBindTask</text>
+<path d="M541 183V241" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<text x="564" y="218" text-anchor="middle" fill="#415b70" font-weight="600" font-size="16">是</text>
+<rect x="392" y="248" width="298" height="116" rx="12" fill="#fff1d8" stroke="none"/>
+<text x="541" y="282" text-anchor="middle" fill="#91550d" font-weight="650" font-size="22">保留本轮试占</text>
+<text x="541" y="315" text-anchor="middle" fill="#122c43" font-weight="500" font-size="17">不调用 Commit 或 Discard</text>
+<text x="541" y="343" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">此处没有向绑定通道发送任务</text>
+<path d="M899 183V241" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="750" y="248" width="298" height="116" rx="12" fill="#ffebe7" stroke="none"/>
+<text x="899" y="282" text-anchor="middle" fill="#a83832" font-weight="650" font-size="22">Discard</text>
+<text x="899" y="315" text-anchor="middle" fill="#122c43" font-weight="500" font-size="17">逆序撤销已记录的操作</text>
+<text x="899" y="343" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">保存 LastTransaction 供诊断</text>
+<path d="M30 386H1050" stroke="#edf1f7" fill="none" stroke-linejoin="round" stroke-width="2"/>
+<text x="30" y="416" text-anchor="start" fill="#415b70" font-weight="400" font-size="15">actions/allocate/allocate.go  330–342     /     plugins/gang/gang.go  137–152     /     framework/statement.go  206–207 · 336–355 · 394–442</text>
+</svg>

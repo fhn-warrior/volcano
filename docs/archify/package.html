@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>从命令入口找到 Go 实现 · Volcano</title><template id="libraries"><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+</template>
+<style>*{box-sizing:border-box}
+:root{--paper:#faf9f6;--ink:#252a27;--muted:#64655e;--line:#e3e0d9;--accent:#a04727;--green:#34624c;--plum:#715788;--rose:#963e51;--mono:"SFMono-Regular",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main,.nav,.container,footer,.wrap{max-width:1256px;margin:0 auto;width:calc(100% - 80px)}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #c96d40;outline-offset:4px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;border-bottom:1px solid var(--line)}
+.brand,.nav a,.nav div,.group,.badge,.links,.toolbar-actions,button{display:inline-flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.5px}
+.brand i{width:27px;height:22px;background:#b95832;clip-path:polygon(0 100%,38% 0,52% 30%,66% 5%,100% 100%,78% 100%,64% 57%,52% 80%,39% 49%,21% 100%)}
+.brand small{border-left:1px solid #d5d2ca;margin-left:4px;padding-left:16px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.nav div{gap:24px}
+.links,.nav div,.toolbar,.sectionHead a,.button{font-size:14px;font-weight:550}
+.nav .home{color:var(--accent)}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.02em;line-height:1.33}
+h1{font-size:clamp(27px,2.45vw,38px);font-weight:650}
+h2{font-size:23px}h3{font-size:16px;font-weight:650}
+.header{padding:32px 0 24px}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.badge{font-size:13px;font-weight:630;letter-spacing:.045em;margin-bottom:10px;color:var(--accent)}
+.badge:before{content:'';background:#c76a47;display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 4px #fae8df;margin:0 3px 0 4px}
+.subtitle{font-size:16px;color:#55584f;max-width:1020px;margin-top:9px}
+.guide{font-size:14px;line-height:1.6;color:var(--muted)}
+code,kbd{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+.toolbar{position:relative;flex-shrink:0}
+button,summary,.button{background:white;border:1px solid #ddd9d0;border-radius:9px;padding:8px 15px;cursor:pointer;font:inherit;line-height:1.35;color:var(--ink)}
+.toolbar-toggle{font-size:22px;display:inline-flex;align-items:center;gap:8px;line-height:1;height:40px}
+.toolbar-toggle span{font-size:14px}
+.toolbar summary::-webkit-details-marker{display:none}
+.toolbar-actions{position:absolute;z-index:2;top:46px;right:0;min-width:156px;background:white;box-shadow:0 10px 30px #433b3520;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:6px}
+.toolbar-actions button,.toolbar-actions a{width:100%;white-space:nowrap;padding:11px 12px;border:none;line-height:1.25}
+.toolbar-actions button:hover,.toolbar-actions a:hover,.button:hover,summary:hover{background:#f9eee5;color:var(--accent);border-radius:8px}
+.panel,.card,.evidence,.galleryItem,.board{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel{box-shadow:0 3px 10px #52493904}
+.canvas{background:#fffefc;overflow:auto;scrollbar-color:#dcd5cc transparent;overscroll-behavior-inline:contain}
+.canvas svg{width:100%;display:block;height:auto;min-width:960px}
+.node a{cursor:pointer}
+.node a:hover>:first-child,.node a:focus-visible>:first-child{stroke:#b34f27;stroke-width:2.7}
+.node a:hover text:first-of-type{text-decoration:underline}
+.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 24px;font-size:13px;font-weight:500;color:#595b54}
+.legend .keys,.keys span{display:flex;align-items:center;gap:8px}
+.legend .keys{gap:20px;flex-wrap:wrap}
+.keys i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--fc);border:1.5px solid var(--sc)}
+.keys i.dash,.keys i.solid{border:none;border-top:2px dashed #76746b;width:21px;border-radius:0;height:1px}
+.keys i.solid{border-top-style:solid}
+.legend .guide{font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;gap:16px}
+.card{padding:20px 22px;border-radius:13px}
+.card h3{display:flex;align-items:center;gap:9px}
+.card h3:before{content:'';width:4px;height:16px;background:var(--color,var(--accent));border-radius:2px}
+.card p{font-size:14px;color:#52554f;margin-top:10px;overflow-wrap:anywhere;line-height:1.72}
+.sources{margin:36px auto 30px}
+.sectionHead{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;margin:0 0 14px;gap:10px}
+.sectionHead a{color:var(--accent)}
+.source{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:start;gap:16px;padding:17px 22px;scroll-margin-top:12vh}
+.source+.source{border-top:1px solid #eae8e1}
+.source:target{background:#fff4ea;box-shadow:inset 4px 0 #b95d37}
+.source b{font-size:14px;font-weight:600}
+.source a{color:var(--green);font:13px/1.5 var(--mono);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#cbd6c6;text-underline-offset:3px}
+.source a:hover{color:var(--accent)}
+.source code{display:block;margin-top:5px;font-size:13px;line-height:1.55}
+.next{display:flex;align-items:start;justify-content:space-between;font-size:15px;gap:16px;margin:30px 0}
+.next a:last-child{text-align:right}
+.next em,.next span{display:block;font:normal 13px/2 var(--mono);color:var(--muted)}
+footer{padding:18px 0 30px;border-top:1px solid var(--line);font-size:13px;color:#676a62;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--accent)}
+@media(max-width:860px){main,.nav,.container,footer,.wrap{width:calc(100% - 40px)}.header{padding:24px 0 20px}.cards{grid-template-columns:1fr;gap:12px}.source{grid-template-columns:1fr;gap:6px}.brand small,.nav .wide{display:none}.nav div{gap:14px}.source,.card{padding:16px 18px}.legend{padding:13px 16px}.top{align-items:flex-start}.nav{min-height:58px}.guide{font-size:13px}}
+@media(max-width:480px){.toolbar-toggle span{display:none}.toolbar-toggle{padding:6px 10px}.nav div{gap:12px}.brand{font-size:16px}.nav div,.next{font-size:13px}.subtitle{font-size:15px}h1{font-size:25px}.card p{font-size:14px}.keys span{font-size:12px}.nav .home{font-size:0}.nav .home:after{content:"目录";font-size:13px}.next a{max-width:49%}}
+@media print{.toolbar,.nav,.next,.sources,footer,.legend .guide{display:none!important}.container,main{width:100%;max-width:none}.canvas{overflow:visible}.canvas svg{min-width:0}.cards{grid-template-columns:repeat(3,1fr)}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.panel,.card{break-inside:avoid}.source{break-inside:avoid}}
+</style></head><body data-slug="package">
+<nav class="nav"><a class="brand" href="index.html"><i aria-hidden="true"></i>Volcano <small>开发者架构图集</small></a><div><a class="home" href="index.html#catalog">全部图表</a><a href="deployment.html">← 上一图</a><a href="class.html">下一图 →</a></div></nav><div class="container" id="report-container"><header class="header"><div class="badge">包图　 /　Volcano</div><div class="top"><h1>从命令入口找到 Go 实现</h1><details class="toolbar"><summary class="toolbar-toggle" aria-label="导出图表"><span>导出</span> ⋯</summary><div class="toolbar-actions"><button type="button" onclick="copyAsImage(this)">复制图片</button><button type="button" onclick="downloadPNG(this)">下载 PNG</button><button type="button" onclick="downloadPDF(this)">下载此页 PDF</button><a href="volcano.drawio" download>源文件 draw.io</a></div></details></div><p class="subtitle">从左向右读取包的依赖。每一行对应一个入口，右侧只列出适合继续走读的关键包。</p></header>
+<section class="panel"><div class="canvas" tabindex="0" aria-label="可横向滚动的包图"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 808" role="img" aria-labelledby="package-title package-desc" id="figure-package"><title id="package-title">从命令入口找到 Go 实现</title><desc id="package-desc">六条命令入口对应应用启动、插件注册、资源提交以及节点侧混部与 CNI 网络控制。箭头表示 Go 包依赖，虚线表示匿名导入。</desc><defs>
+<marker id="package-a-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#b95832" stroke="#b95832" stroke-width="1.3"/></marker>
+<marker id="package-g-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#548168" stroke="#548168" stroke-width="1.3"/></marker>
+<marker id="package-p-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#8a6c9e" stroke="#8a6c9e" stroke-width="1.3"/></marker>
+<marker id="package-n-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#76746b" stroke="#76746b" stroke-width="1.3"/></marker>
+<marker id="package-b-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#85847e" stroke="#85847e" stroke-width="1.3"/></marker>
+</defs><path fill="#fffefc" d="M0 0H1200V808H0Z"/>
+<path class="connector" data-from="s0" data-to="m0" d="M 340 108 L 420 108" stroke="#b95832" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none" marker-end="url(#package-a-arrow)"></path>
+<path class="connector" data-from="m0" data-to="d0" d="M 740 108 L 818 108" stroke="#b95832" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none" marker-end="url(#package-a-arrow)"></path>
+<path class="connector" data-from="s1" data-to="m1" d="M 340 228 L 420 228" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" stroke-dasharray="6 5" marker-end="url(#package-g-arrow)"></path>
+<path class="connector" data-from="m1" data-to="d1" d="M 740 228 L 818 228" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#package-g-arrow)"></path>
+<path class="connector" data-from="s2" data-to="m2" d="M 340 348 L 420 348" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#package-p-arrow)"></path>
+<path class="connector" data-from="m2" data-to="d2" d="M 740 348 L 818 348" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#package-p-arrow)"></path>
+<path class="connector" data-from="s3" data-to="m3" d="M 340 468 L 420 468" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#package-n-arrow)"></path>
+<path class="connector" data-from="m3" data-to="d3" d="M 740 468 L 818 468" stroke="#76746b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#package-n-arrow)"></path>
+<path class="connector" data-from="s4" data-to="m4" d="M 340 588 L 420 588" stroke="#85847e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#package-b-arrow)"></path>
+<path class="connector" data-from="m4" data-to="d4" d="M 740 588 L 818 588" stroke="#85847e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#package-b-arrow)"></path>
+<path class="connector" data-from="s5" data-to="m5" d="M 340 708 L 420 708" stroke="#85847e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#package-b-arrow)"></path>
+<path class="connector" data-from="m5" data-to="d5" d="M 740 708 L 818 708" stroke="#85847e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#package-b-arrow)"></path>
+<g class="node" data-key="s0" data-kind="rect"><a href="#src-1" aria-label="cmd/scheduler，查看源码 调度器命令"><rect x="40.0" y="68.0" width="300" height="80" rx="10" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><text x="190" y="100.45" text-anchor="middle" fill="#993f20" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cmd/scheduler</text><text x="190" y="126.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">main.go</text></a></g>
+<g class="node" data-key="m0" data-kind="rect"><a href="#src-2" aria-label="cmd/scheduler/app，查看源码 调度器启动"><rect x="420.0" y="68.0" width="320" height="80" rx="10" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><text x="580" y="113.95" text-anchor="middle" fill="#993f20" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cmd/scheduler/app</text></a></g>
+<g class="node" data-key="d0" data-kind="rect"><a href="#src-3" aria-label="pkg/scheduler，查看源码 调度器构造"><rect x="818.0" y="68.0" width="344" height="80" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="990" y="100.45" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">pkg/scheduler</text><text x="990" y="126.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">actions、plugins 由 main 导入</text></a></g>
+<g class="node" data-key="s1" data-kind="rect"><a href="#src-4" aria-label="cmd/controller-manager，查看源码 控制器注册入口"><rect x="40.0" y="188.0" width="300" height="80" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><text x="190" y="220.45" text-anchor="middle" fill="#275b42" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cmd/controller-manager</text><text x="190" y="246.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">main.go</text></a></g>
+<g class="node" data-key="m1" data-kind="rect"><a href="#src-6" aria-label="pkg/controllers/jobflow，查看源码 从工作流创建 Job"><rect x="420.0" y="188.0" width="320" height="80" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><text x="580" y="233.95" text-anchor="middle" fill="#275b42" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">pkg/controllers/jobflow</text></a></g>
+<g class="node" data-key="d1" data-kind="rect"><a href="#src-6" aria-label="pkg/controllers/jobflow/state，查看源码 从工作流创建 Job"><rect x="818.0" y="188.0" width="344" height="80" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="990" y="220.45" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">pkg/controllers/jobflow/state</text><text x="990" y="246.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">任务流状态与执行条件</text></a></g>
+<g class="node" data-key="s2" data-kind="rect"><a href="#src-7" aria-label="cmd/webhook-manager，查看源码 准入包导入"><rect x="40.0" y="308.0" width="300" height="80" rx="10" fill="#f2eef8" stroke="#9982ab" stroke-width="1.4"/><text x="190" y="340.45" text-anchor="middle" fill="#674b81" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cmd/webhook-manager</text><text x="190" y="366.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">main.go</text></a></g>
+<g class="node" data-key="m2" data-kind="rect"><a href="#src-8" aria-label="cmd/webhook-manager/app，查看源码 装配准入服务"><rect x="420.0" y="308.0" width="320" height="80" rx="10" fill="#f2eef8" stroke="#9982ab" stroke-width="1.4"/><text x="580" y="353.95" text-anchor="middle" fill="#674b81" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cmd/webhook-manager/app</text></a></g>
+<g class="node" data-key="d2" data-kind="rect"><a href="#src-9" aria-label="pkg/webhooks/router，查看源码 路由登记"><rect x="818.0" y="308.0" width="344" height="80" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="990" y="340.45" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">pkg/webhooks/router</text><text x="990" y="366.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">路由表与 AdmissionReview</text></a></g>
+<g class="node" data-key="s3" data-kind="rect"><a href="#src-10" aria-label="cmd/cli/vsub，查看源码 提交命令"><rect x="40.0" y="428.0" width="300" height="80" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="190" y="460.45" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cmd/cli/vsub</text><text x="190" y="486.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">main.go</text></a></g>
+<g class="node" data-key="m3" data-kind="rect"><a href="#src-11" aria-label="pkg/cli/vsub，查看源码 创建作业"><rect x="420.0" y="428.0" width="320" height="80" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="580" y="473.95" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">pkg/cli/vsub</text></a></g>
+<g class="node" data-key="d3" data-kind="rect"><a href="#src-11" aria-label="volcano.sh/apis，查看源码 创建作业"><rect x="818.0" y="428.0" width="344" height="80" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="990" y="460.45" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">volcano.sh/apis</text><text x="990" y="486.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">客户端与 Job 类型</text></a></g>
+<g class="node" data-key="s4" data-kind="rect"><a href="#src-12" aria-label="cmd/agent，查看源码 Agent 入口"><rect x="40.0" y="548.0" width="300" height="80" rx="10" fill="#f3f3ef" stroke="#a39f94" stroke-width="1.4"/><text x="190" y="580.45" text-anchor="middle" fill="#42453f" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cmd/agent</text><text x="190" y="606.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">main.go</text></a></g>
+<g class="node" data-key="m4" data-kind="rect"><a href="#src-13" aria-label="cmd/agent/app，查看源码 启动节点服务"><rect x="420.0" y="548.0" width="320" height="80" rx="10" fill="#f3f3ef" stroke="#a39f94" stroke-width="1.4"/><text x="580" y="593.95" text-anchor="middle" fill="#42453f" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cmd/agent/app</text></a></g>
+<g class="node" data-key="d4" data-kind="rect"><a href="#src-13" aria-label="pkg/agent/events，查看源码 启动节点服务"><rect x="818.0" y="548.0" width="344" height="80" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="990" y="580.45" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">pkg/agent/events</text><text x="990" y="606.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">创建事件管理器</text></a></g>
+<g class="node" data-key="s5" data-kind="rect"><a href="#src-14" aria-label="cmd/network-qos，查看源码 网络入口"><rect x="40.0" y="668.0" width="300" height="80" rx="10" fill="#f3f3ef" stroke="#a39f94" stroke-width="1.4"/><text x="190" y="700.45" text-anchor="middle" fill="#42453f" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cmd/network-qos</text><text x="190" y="726.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">main.go</text></a></g>
+<g class="node" data-key="m5" data-kind="rect"><a href="#src-15" aria-label="cmd/network-qos/cni，查看源码 CNI 执行"><rect x="420.0" y="668.0" width="320" height="80" rx="10" fill="#f3f3ef" stroke="#a39f94" stroke-width="1.4"/><text x="580" y="713.95" text-anchor="middle" fill="#42453f" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">cmd/network-qos/cni</text></a></g>
+<g class="node" data-key="d5" data-kind="rect"><a href="#src-15" aria-label="pkg/networkqos，查看源码 CNI 执行"><rect x="818.0" y="668.0" width="344" height="80" rx="10" fill="#ffffff" stroke="#a39e96" stroke-width="1.4"/><text x="990" y="700.45" text-anchor="middle" fill="#2d302e" font-size="17" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">pkg/networkqos</text><text x="990" y="726.4" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">api、tc、throttling、utils 子包</text></a></g>
+<text x="190" y="43" text-anchor="middle" fill="#2d302e" font-size="16" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">命令入口</text>
+<text x="580" y="43" text-anchor="middle" fill="#2d302e" font-size="16" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">首个依赖包</text>
+<text x="990" y="43" text-anchor="middle" fill="#2d302e" font-size="16" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">继续走读</text>
+<text x="380.0" y="97.0" text-anchor="middle" fill="#993f20" font-size="14" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">调用</text>
+<text x="779.0" y="97.0" text-anchor="middle" fill="#993f20" font-size="14" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">构造</text>
+<text x="380.0" y="217.0" text-anchor="middle" fill="#275b42" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">注册</text>
+<text x="779.0" y="217.0" text-anchor="middle" fill="#275b42" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">依赖</text>
+<text x="380.0" y="337.0" text-anchor="middle" fill="#674b81" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">调用</text>
+<text x="779.0" y="337.0" text-anchor="middle" fill="#674b81" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">枚举</text>
+<text x="380.0" y="457.0" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">调用</text>
+<text x="779.0" y="457.0" text-anchor="middle" fill="#605e57" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">依赖</text>
+<text x="380.0" y="577.0" text-anchor="middle" fill="#42453f" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">调用</text>
+<text x="779.0" y="577.0" text-anchor="middle" fill="#42453f" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">依赖</text>
+<text x="380.0" y="697.0" text-anchor="middle" fill="#42453f" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">分派</text>
+<text x="779.0" y="697.0" text-anchor="middle" fill="#42453f" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">依赖</text></svg></div><div class="legend"><div class="keys"><span><i class="a" style="--fc:#fcebe1;--sc:#c26b47"></i>调度</span><span><i class="g" style="--fc:#eaf3ec;--sc:#70977d"></i>控制器</span><span><i class="p" style="--fc:#f2eef8;--sc:#9982ab"></i>准入</span><span><i class="solid" style="--fc:#ffffff;--sc:#a39e96"></i>直接依赖</span><span><i class="dash" style="--fc:#ffffff;--sc:#a39e96"></i>匿名导入</span></div><a class="guide" href="#sources">定位源码 ↓</a></div></section>
+<section class="cards"><article class="card" style="--color:#b95832"><h3>从 main.go 看注册</h3><p>scheduler、controller-manager 和 webhook-manager 都利用匿名导入触发包初始化。找不到直接调用时，先看对应包的 init。</p></article><article class="card" style="--color:#548168"><h3>从配置追到行为</h3><p>进入 cmd 下的 app 看启动参数和实例化，再到 pkg 查实现。控制器注册了 jobflow 和 jobtemplate，工作流可按依赖关系创建 Job。</p></article><article class="card" style="--color:#8a6c9e"><h3>区分进程边界</h3><p>vsub 根据参数构造并提交 Job。Agent 和网络工具负责节点侧能力，不参加 Session 的 Action 循环。</p></article></section></div><main><section id="sources" class="sources"><div class="sectionHead"><h2>源码定位</h2><a href="#report-container">返回图表 ↑</a></div><div class="evidence"><article class="source" id="src-1"><b>调度器命令</b><div><a href="../../cmd/scheduler/main.go#L47" target="_blank" rel="noopener">cmd/scheduler/main.go#L47</a><code>func main()</code></div></article>
+<article class="source" id="src-2"><b>调度器启动</b><div><a href="../../cmd/scheduler/app/server.go#L53" target="_blank" rel="noopener">cmd/scheduler/app/server.go#L53</a><code>func Run(opt *options.ServerOption) error</code></div></article>
+<article class="source" id="src-3"><b>调度器构造</b><div><a href="../../pkg/scheduler/scheduler.go#L59" target="_blank" rel="noopener">pkg/scheduler/scheduler.go#L59</a><code>func NewScheduler(config *rest.Config, opt *options.ServerOption) (*Scheduler, error)</code></div></article>
+<article class="source" id="src-4"><b>控制器注册入口</b><div><a href="../../cmd/controller-manager/main.go#L48" target="_blank" rel="noopener">cmd/controller-manager/main.go#L48</a><code>func main()</code></div></article>
+<article class="source" id="src-5"><b>加载控制器</b><div><a href="../../cmd/controller-manager/app/server.go#L134" target="_blank" rel="noopener">cmd/controller-manager/app/server.go#L134</a><code>func startControllers(config *rest.Config, opt *options.ServerOption) func(ctx context.Context)</code></div></article>
+<article class="source" id="src-6"><b>从工作流创建 Job</b><div><a href="../../pkg/controllers/jobflow/jobflow_controller_action.go#L127" target="_blank" rel="noopener">pkg/controllers/jobflow/jobflow_controller_action.go#L127</a><code>func (jf *jobflowcontroller) createJob(jobFlow *v1alpha1flow.JobFlow, flow v1alpha1flow.Flow) error</code></div></article>
+<article class="source" id="src-7"><b>准入包导入</b><div><a href="../../cmd/webhook-manager/main.go#L46" target="_blank" rel="noopener">cmd/webhook-manager/main.go#L46</a><code>func main()</code></div></article>
+<article class="source" id="src-8"><b>装配准入服务</b><div><a href="../../cmd/webhook-manager/app/server.go#L43" target="_blank" rel="noopener">cmd/webhook-manager/app/server.go#L43</a><code>func Run(config *options.Config) error</code></div></article>
+<article class="source" id="src-9"><b>路由登记</b><div><a href="../../pkg/webhooks/router/admission.go#L35" target="_blank" rel="noopener">pkg/webhooks/router/admission.go#L35</a><code>func RegisterAdmission(service *AdmissionService) error</code></div></article>
+<article class="source" id="src-10"><b>提交命令</b><div><a href="../../cmd/cli/vsub/main.go#L28" target="_blank" rel="noopener">cmd/cli/vsub/main.go#L28</a><code>func main()</code></div></article>
+<article class="source" id="src-11"><b>创建作业</b><div><a href="../../pkg/cli/vsub/run.go#L125" target="_blank" rel="noopener">pkg/cli/vsub/run.go#L125</a><code>func RunJob(ctx context.Context) error</code></div></article>
+<article class="source" id="src-12"><b>Agent 入口</b><div><a href="../../cmd/agent/main.go#L29" target="_blank" rel="noopener">cmd/agent/main.go#L29</a><code>func main()</code></div></article>
+<article class="source" id="src-13"><b>启动节点服务</b><div><a href="../../cmd/agent/app/agent.go#L61" target="_blank" rel="noopener">cmd/agent/app/agent.go#L61</a><code>func Run(ctx context.Context, opts *options.VolcanoAgentOptions) error</code></div></article>
+<article class="source" id="src-14"><b>网络入口</b><div><a href="../../cmd/network-qos/main.go#L26" target="_blank" rel="noopener">cmd/network-qos/main.go#L26</a><code>func main()</code></div></article>
+<article class="source" id="src-15"><b>CNI 执行</b><div><a href="../../cmd/network-qos/cni/cni.go#L38" target="_blank" rel="noopener">cmd/network-qos/cni/cni.go#L38</a><code>func Execute()</code></div></article></div></section><div class="next"><a href="deployment.html"><span>← 上一图 / 部署图</span>Helm 默认安装了哪些工作负载</a>
+<a href="class.html"><span>下一图 → / 类图</span>调度框架的接口与核心类型</a></div></main><footer><span>Volcano · <code>f54fa9cbe</code>　源码快照</span><span><a href="volcano.drawio" download>可编辑 draw.io</a>　<a href="volcano.pdf" download>整本 PDF</a>　<a href="index.html">图集首页 ↑</a></span></footer><script>const report = document.getElementById('report-container');
+const toolbar=document.querySelector('.toolbar');
+document.addEventListener('click',e=>{if(!toolbar.contains(e.target))toolbar.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toolbar.open=false});
+function library(n) {
+  const stub=document.querySelector('#libraries').content.querySelectorAll('script')[n];
+  const loaded=()=>n===0?window.html2canvas:window.jspdf;
+  if(loaded())return Promise.resolve(true);
+  return new Promise(done=>{
+    const s=document.createElement('script');
+    for(const attr of stub.attributes)s.setAttribute(attr.name,attr.value);
+    s.onload=()=>done(!!loaded());s.onerror=()=>done(false);
+    document.head.appendChild(s);setTimeout(()=>done(false),3500);
+  });
+}
+async function render() {
+  await document.fonts.ready;
+  const svg=report.querySelector('svg');
+  const r=report.getBoundingClientRect(),pad=32;
+  if (report.clientWidth>=1050 && await library(0)) {
+    try {return await html2canvas(document.body,{scale:2,backgroundColor:'#faf9f6',useCORS:true,
+      x:r.left+scrollX-pad,y:r.top+scrollY-pad,width:r.width+pad*2,height:r.height+pad*2,
+      ignoreElements:e=>!!e.classList&&e.classList.contains('toolbar')})} catch(_){}
+  }
+  const n=svg.cloneNode(true),v=n.viewBox.baseVal;
+  n.setAttribute('width',v.width);n.setAttribute('height',v.height);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(n)],{type:'image/svg+xml;charset=UTF-8'}));
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const can=document.createElement('canvas');can.width=2*(v.width+48);can.height=2*(v.height+104);
+    const ctx=can.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#fffefc';ctx.fillRect(0,0,can.width,can.height);
+    ctx.fillStyle='#252a27';ctx.font='600 26px Inter, sans-serif';ctx.fillText(document.querySelector('h1').textContent,40,52);
+    ctx.drawImage(im,24,80);return can;
+  } finally {URL.revokeObjectURL(url)}
+}
+function savePNG(canvas){
+  const a=document.createElement('a');a.download='volcano-'+document.body.dataset.slug+'.png';a.href=canvas.toDataURL('image/png');a.click();
+}
+async function exportWith(btn,work){
+  const label=btn.textContent;btn.disabled=true;btn.textContent='准备中…';
+  try{btn.textContent=await work()||'已导出'}catch(e){btn.textContent='导出失败，请重试'}
+  finally{setTimeout(()=>{btn.disabled=false;btn.textContent=label},2000)}
+}
+function copyAsImage(btn){return exportWith(btn,async()=>{
+  const image=render();
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':image.then(c=>new Promise(ok=>c.toBlob(ok,'image/png')))})]);return '已复制'}
+  catch(_){savePNG(await image);return '已改存 PNG'}
+})}
+function downloadPNG(btn){return exportWith(btn,async()=>savePNG(await render()))}
+function downloadPDF(btn){return exportWith(btn,async()=>{
+  if(!await library(1)){toolbar.open=false;window.print();return '另存为 PDF'}
+  const c=await render(),pdf=new window.jspdf.jsPDF({orientation:c.width>c.height?'landscape':'portrait',unit:'px',format:[c.width,c.height],hotfixes:['px_scaling']});
+  pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,c.width,c.height);
+  pdf.save('volcano-'+document.body.dataset.slug+'.pdf')
+})}
+</script></body></html>

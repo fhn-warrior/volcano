@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="610" viewBox="0 0 1080 610" role="img" aria-labelledby="name" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title id="name">一个 Task 经过哪些筛选，才会进入打分？。普通 allocate 路径。每行从左到右读，左侧向下表示通过当前检查。</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#627c8f"/></marker></defs>
+<rect x="1" y="1" width="1078" height="608" rx="15" fill="#fff" stroke="#d5e0eb"/>
+<text x="30" y="43" text-anchor="start" fill="#122c43" font-weight="650" font-size="26">一个 Task 经过哪些筛选，才会进入打分？</text>
+<text x="30" y="75" text-anchor="start" fill="#415b70" font-weight="400" font-size="17">普通 allocate 路径。每行从左到右读，左侧向下表示通过当前检查。</text>
+<rect x="32" y="100" width="417" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="240.5" y="131" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">Allocatable 且无同角色失败</text>
+<text x="240.5" y="158" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">allocate.go  195–204</text>
+<rect x="608" y="100" width="439" height="76" rx="10" fill="#fff1d8" stroke="none"/>
+<text x="827.5" y="131" text-anchor="middle" fill="#91550d" font-weight="650" font-size="20">跳过此 Task</text>
+<text x="827.5" y="158" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">继续从当前 Task 堆取下一个</text>
+<path d="M449 138H600" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<text x="526" y="127" text-anchor="middle" fill="#415b70" font-weight="600" font-size="16">否</text>
+<path d="M240 176V200" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="32" y="206" width="417" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="240.5" y="237" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">PrePredicateFn 成功</text>
+<text x="240.5" y="264" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">allocate.go  208–216</text>
+<rect x="608" y="206" width="439" height="76" rx="10" fill="#ffebe7" stroke="none"/>
+<text x="827.5" y="237" text-anchor="middle" fill="#a83832" font-weight="650" font-size="20">结束本次 Task 循环</text>
+<text x="827.5" y="264" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">给所有节点记录这次预处理错误</text>
+<path d="M449 244H600" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<text x="526" y="233" text-anchor="middle" fill="#415b70" font-weight="600" font-size="16">否</text>
+<path d="M240 282V306" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="32" y="312" width="417" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="240.5" y="343" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">至少有一个可行节点</text>
+<text x="240.5" y="370" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">提名节点未通过时再查节点列表</text>
+<rect x="608" y="312" width="439" height="76" rx="10" fill="#fff1d8" stroke="none"/>
+<text x="827.5" y="343" text-anchor="middle" fill="#91550d" font-weight="650" font-size="20">NeedContinueAllocating</text>
+<text x="827.5" y="370" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">剩余成员有希望就继续，否则结束循环</text>
+<path d="M449 350H600" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<text x="526" y="339" text-anchor="middle" fill="#415b70" font-weight="600" font-size="16">否</text>
+<path d="M240 388V412" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="32" y="418" width="417" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="240.5" y="449" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">优先用 Idle 足够的节点</text>
+<text x="240.5" y="476" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">当前组没选中，才看未来可用组</text>
+<rect x="608" y="418" width="439" height="76" rx="10" fill="#d9f4ed" stroke="none"/>
+<text x="827.5" y="449" text-anchor="middle" fill="#066758" font-weight="650" font-size="20">只有一个候选</text>
+<text x="827.5" y="476" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">直接选定，不运行评分插件</text>
+<path d="M449 456H600" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<text x="526" y="445" text-anchor="middle" fill="#415b70" font-weight="600" font-size="16">单节点</text>
+<path d="M240 494V537H591" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<text x="408" y="526" text-anchor="middle" fill="#415b70" font-weight="500" font-size="16">同一组有多个候选</text>
+<text x="615" y="543" text-anchor="start" fill="#624399" font-weight="650" font-size="18">PrioritizeNodes → BestNodeFn → 必要时回退</text>
+<path d="M30 561H1050" stroke="#edf1f7" fill="none" stroke-linejoin="round" stroke-width="2"/>
+<text x="30" y="591" text-anchor="start" fill="#415b70" font-weight="400" font-size="15">actions/allocate/allocate.go  187–293 · 345–353     /     api/job_info.go  826–887     /     util/scheduler_helper.go  69–130</text>
+</svg>

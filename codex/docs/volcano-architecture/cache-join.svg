@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="514" viewBox="0 0 1080 514" role="img" aria-labelledby="name" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><title id="name">同一个组的 Pod 和 PodGroup 可以先后到达。按 namespace / 组名汇合。节点占用有独立入口，缺少组名也可能占用节点。</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#627c8f"/></marker></defs>
+<rect x="1" y="1" width="1078" height="512" rx="15" fill="#fff" stroke="#d5e0eb"/>
+<text x="30" y="43" text-anchor="start" fill="#122c43" font-weight="650" font-size="26">同一个组的 Pod 和 PodGroup 可以先后到达</text>
+<text x="30" y="75" text-anchor="start" fill="#415b70" font-weight="400" font-size="17">按 namespace / 组名汇合。节点占用有独立入口，缺少组名也可能占用节点。</text>
+<rect x="30" y="102" width="216" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="138" y="133" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">Pod 事件</text>
+<text x="138" y="160" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">AddPod → addPod</text>
+<rect x="30" y="210" width="216" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="138" y="241" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">PodGroup 事件</text>
+<text x="138" y="268" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">AddPodGroupV1beta1</text>
+<rect x="30" y="318" width="216" height="76" rx="10" fill="#e5f0ff" stroke="none"/>
+<text x="138" y="349" text-anchor="middle" fill="#175595" font-weight="650" font-size="20">Node 事件</text>
+<text x="138" y="376" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">AddNode → nodeQueue</text>
+<rect x="311" y="102" width="225" height="76" rx="10" fill="#eaf0f6" stroke="none"/>
+<text x="423.5" y="133" text-anchor="middle" fill="#122c43" font-weight="650" font-size="20">NewTaskInfo</text>
+<text x="423.5" y="160" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">Pod UID → TaskID</text>
+<rect x="311" y="210" width="225" height="76" rx="10" fill="#eaf0f6" stroke="none"/>
+<text x="423.5" y="241" text-anchor="middle" fill="#122c43" font-weight="650" font-size="20">setPodGroup</text>
+<text x="423.5" y="268" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">组名、门槛、队列</text>
+<rect x="311" y="318" width="225" height="76" rx="10" fill="#eaf0f6" stroke="none"/>
+<text x="423.5" y="349" text-anchor="middle" fill="#122c43" font-weight="650" font-size="20">SyncNode</text>
+<text x="423.5" y="376" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">Node 与 CSI 信息</text>
+<path d="M246 140H302" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M246 248H302" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M246 356H302" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="650" y="148" width="400" height="76" rx="10" fill="#d9f4ed" stroke="none"/>
+<text x="850" y="179" text-anchor="middle" fill="#066758" font-weight="650" font-size="20">Jobs[namespace/group]</text>
+<text x="850" y="206" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">Tasks 按 UID 索引，PG 提供组约束</text>
+<rect x="650" y="318" width="400" height="76" rx="10" fill="#d9f4ed" stroke="none"/>
+<text x="850" y="349" text-anchor="middle" fill="#066758" font-weight="650" font-size="20">Nodes[nodeName]</text>
+<text x="850" y="376" text-anchor="middle" fill="#415b70" font-weight="400" font-size="16">未终止且已有节点的任务计入占用</text>
+<path d="M536 140H592V170H642" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M536 248H592V203H642" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M536 356H642" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M424 178V194H564V299H844V311" stroke="#627c8f" fill="none" stroke-linejoin="round" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="6 5"/>
+<text x="850" y="268" text-anchor="middle" fill="#066758" font-weight="600" font-size="17">Snapshot 只纳入有 PG 且 Queue 存在的 Job</text>
+<text x="850" y="433" text-anchor="middle" fill="#066758" font-weight="600" font-size="17">Snapshot 只克隆 Ready 节点</text>
+<text x="32" y="433" text-anchor="start" fill="#415b70" font-weight="400" font-size="16">虚线表示 addTask 对节点的独立记账分支</text>
+<path d="M30 465H1050" stroke="#edf1f7" fill="none" stroke-linejoin="round" stroke-width="2"/>
+<text x="30" y="495" text-anchor="start" fill="#415b70" font-weight="400" font-size="15">cache/event_handlers.go  211–254 · 547–553 · 591–618 · 697–717     /     cache/cache.go  1336–1349 · 1381–1399</text>
+</svg>

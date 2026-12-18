@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>谁为 Job 和普通 Pod 创建组 · Volcano</title><template id="libraries"><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+</template>
+<style>*{box-sizing:border-box}
+:root{--paper:#faf9f6;--ink:#252a27;--muted:#64655e;--line:#e3e0d9;--accent:#a04727;--green:#34624c;--plum:#715788;--rose:#963e51;--mono:"SFMono-Regular",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main,.nav,.container,footer,.wrap{max-width:1256px;margin:0 auto;width:calc(100% - 80px)}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #c96d40;outline-offset:4px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;border-bottom:1px solid var(--line)}
+.brand,.nav a,.nav div,.group,.badge,.links,.toolbar-actions,button{display:inline-flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.5px}
+.brand i{width:27px;height:22px;background:#b95832;clip-path:polygon(0 100%,38% 0,52% 30%,66% 5%,100% 100%,78% 100%,64% 57%,52% 80%,39% 49%,21% 100%)}
+.brand small{border-left:1px solid #d5d2ca;margin-left:4px;padding-left:16px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.nav div{gap:24px}
+.links,.nav div,.toolbar,.sectionHead a,.button{font-size:14px;font-weight:550}
+.nav .home{color:var(--accent)}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.02em;line-height:1.33}
+h1{font-size:clamp(27px,2.45vw,38px);font-weight:650}
+h2{font-size:23px}h3{font-size:16px;font-weight:650}
+.header{padding:32px 0 24px}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.badge{font-size:13px;font-weight:630;letter-spacing:.045em;margin-bottom:10px;color:var(--accent)}
+.badge:before{content:'';background:#c76a47;display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 4px #fae8df;margin:0 3px 0 4px}
+.subtitle{font-size:16px;color:#55584f;max-width:1020px;margin-top:9px}
+.guide{font-size:14px;line-height:1.6;color:var(--muted)}
+code,kbd{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+.toolbar{position:relative;flex-shrink:0}
+button,summary,.button{background:white;border:1px solid #ddd9d0;border-radius:9px;padding:8px 15px;cursor:pointer;font:inherit;line-height:1.35;color:var(--ink)}
+.toolbar-toggle{font-size:22px;display:inline-flex;align-items:center;gap:8px;line-height:1;height:40px}
+.toolbar-toggle span{font-size:14px}
+.toolbar summary::-webkit-details-marker{display:none}
+.toolbar-actions{position:absolute;z-index:2;top:46px;right:0;min-width:156px;background:white;box-shadow:0 10px 30px #433b3520;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:6px}
+.toolbar-actions button,.toolbar-actions a{width:100%;white-space:nowrap;padding:11px 12px;border:none;line-height:1.25}
+.toolbar-actions button:hover,.toolbar-actions a:hover,.button:hover,summary:hover{background:#f9eee5;color:var(--accent);border-radius:8px}
+.panel,.card,.evidence,.galleryItem,.board{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel{box-shadow:0 3px 10px #52493904}
+.canvas{background:#fffefc;overflow:auto;scrollbar-color:#dcd5cc transparent;overscroll-behavior-inline:contain}
+.canvas svg{width:100%;display:block;height:auto;min-width:960px}
+.node a{cursor:pointer}
+.node a:hover>:first-child,.node a:focus-visible>:first-child{stroke:#b34f27;stroke-width:2.7}
+.node a:hover text:first-of-type{text-decoration:underline}
+.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 24px;font-size:13px;font-weight:500;color:#595b54}
+.legend .keys,.keys span{display:flex;align-items:center;gap:8px}
+.legend .keys{gap:20px;flex-wrap:wrap}
+.keys i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--fc);border:1.5px solid var(--sc)}
+.keys i.dash,.keys i.solid{border:none;border-top:2px dashed #76746b;width:21px;border-radius:0;height:1px}
+.keys i.solid{border-top-style:solid}
+.legend .guide{font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;gap:16px}
+.card{padding:20px 22px;border-radius:13px}
+.card h3{display:flex;align-items:center;gap:9px}
+.card h3:before{content:'';width:4px;height:16px;background:var(--color,var(--accent));border-radius:2px}
+.card p{font-size:14px;color:#52554f;margin-top:10px;overflow-wrap:anywhere;line-height:1.72}
+.sources{margin:36px auto 30px}
+.sectionHead{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;margin:0 0 14px;gap:10px}
+.sectionHead a{color:var(--accent)}
+.source{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:start;gap:16px;padding:17px 22px;scroll-margin-top:12vh}
+.source+.source{border-top:1px solid #eae8e1}
+.source:target{background:#fff4ea;box-shadow:inset 4px 0 #b95d37}
+.source b{font-size:14px;font-weight:600}
+.source a{color:var(--green);font:13px/1.5 var(--mono);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#cbd6c6;text-underline-offset:3px}
+.source a:hover{color:var(--accent)}
+.source code{display:block;margin-top:5px;font-size:13px;line-height:1.55}
+.next{display:flex;align-items:start;justify-content:space-between;font-size:15px;gap:16px;margin:30px 0}
+.next a:last-child{text-align:right}
+.next em,.next span{display:block;font:normal 13px/2 var(--mono);color:var(--muted)}
+footer{padding:18px 0 30px;border-top:1px solid var(--line);font-size:13px;color:#676a62;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--accent)}
+@media(max-width:860px){main,.nav,.container,footer,.wrap{width:calc(100% - 40px)}.header{padding:24px 0 20px}.cards{grid-template-columns:1fr;gap:12px}.source{grid-template-columns:1fr;gap:6px}.brand small,.nav .wide{display:none}.nav div{gap:14px}.source,.card{padding:16px 18px}.legend{padding:13px 16px}.top{align-items:flex-start}.nav{min-height:58px}.guide{font-size:13px}}
+@media(max-width:480px){.toolbar-toggle span{display:none}.toolbar-toggle{padding:6px 10px}.nav div{gap:12px}.brand{font-size:16px}.nav div,.next{font-size:13px}.subtitle{font-size:15px}h1{font-size:25px}.card p{font-size:14px}.keys span{font-size:12px}.nav .home{font-size:0}.nav .home:after{content:"目录";font-size:13px}.next a{max-width:49%}}
+@media print{.toolbar,.nav,.next,.sources,footer,.legend .guide{display:none!important}.container,main{width:100%;max-width:none}.canvas{overflow:visible}.canvas svg{min-width:0}.cards{grid-template-columns:repeat(3,1fr)}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.panel,.card{break-inside:avoid}.source{break-inside:avoid}}
+</style></head><body data-slug="swimlane">
+<nav class="nav"><a class="brand" href="index.html"><i aria-hidden="true"></i>Volcano <small>开发者架构图集</small></a><div><a class="home" href="index.html#catalog">全部图表</a><a href="queue-state.html">← 上一图</a><a href="sequence.html">下一图 →</a></div></nav><div class="container" id="report-container"><header class="header"><div class="badge">泳道图　 /　Volcano</div><div class="top"><h1>谁为 Job 和普通 Pod 创建组</h1><details class="toolbar"><summary class="toolbar-toggle" aria-label="导出图表"><span>导出</span> ⋯</summary><div class="toolbar-actions"><button type="button" onclick="copyAsImage(this)">复制图片</button><button type="button" onclick="downloadPNG(this)">下载 PNG</button><button type="button" onclick="downloadPDF(this)">下载此页 PDF</button><a href="volcano.drawio" download>源文件 draw.io</a></div></details></div><p class="subtitle">从左右两侧任选一个入口向下读。Volcano Job 先有组，普通 Pod 先有实例。两条路径都要让调度器能按组名找到任务对应的 JobInfo。</p></header>
+<section class="panel"><div class="canvas" tabindex="0" aria-label="可横向滚动的泳道图"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 804" role="img" aria-labelledby="swimlane-title swimlane-desc" id="figure-swimlane"><title id="swimlane-title">谁为 Job 和普通 Pod 创建组</title><desc id="swimlane-desc">左泳道由 Job 控制器先建组，等待调度器入队后再创建任务。右泳道由 PodGroup 控制器为没有组注解的匹配 Pod 创建或复用组并回填注解。中间泳道展示调度器收到的事件。</desc><defs>
+<marker id="swimlane-a-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#b95832" stroke="#b95832" stroke-width="1.3"/></marker>
+<marker id="swimlane-g-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#548168" stroke="#548168" stroke-width="1.3"/></marker>
+<marker id="swimlane-p-arrow" markerWidth="14" markerHeight="12" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto" overflow="visible"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#8a6c9e" stroke="#8a6c9e" stroke-width="1.3"/></marker>
+</defs><path fill="#fffefc" d="M0 0H1200V804H0Z"/>
+<rect class="zone" x="18" y="18" width="364" height="762" rx="12" fill="#f4f8f3" stroke="#70977d" stroke-width="1.15"/>
+<line x1="44" y1="77" x2="356" y2="77" stroke="#70977d" stroke-width="1" stroke-dasharray="none"></line>
+<rect class="zone" x="418" y="18" width="364" height="762" rx="12" fill="#fef7f1" stroke="#c26b47" stroke-width="1.15"/>
+<line x1="444" y1="77" x2="756" y2="77" stroke="#c26b47" stroke-width="1" stroke-dasharray="none"></line>
+<rect class="zone" x="818" y="18" width="364" height="762" rx="12" fill="#faf7fc" stroke="#9982ab" stroke-width="1.15"/>
+<line x1="844" y1="77" x2="1156" y2="77" stroke="#9982ab" stroke-width="1" stroke-dasharray="none"></line>
+<path class="connector" data-from="j" data-to="pg" d="M 200 185 L 200 247" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#swimlane-g-arrow)"></path>
+<path class="connector" data-from="pod" data-to="valid" d="M 1000 185 L 1000 247" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#swimlane-p-arrow)"></path>
+<path class="connector" data-from="pg" data-to="enq" d="M 351 302 L 461 302" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" stroke-dasharray="6 5" marker-end="url(#swimlane-g-arrow)"></path>
+<path class="connector" data-from="enq" data-to="update" d="M 600 357 L 600 424" stroke="#b95832" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none" marker-end="url(#swimlane-a-arrow)"></path>
+<path class="connector" data-from="update" data-to="watch" d="M 461 478 L 351 478" stroke="#b95832" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none" stroke-dasharray="6 5" marker-end="url(#swimlane-a-arrow)"></path>
+<path class="connector" data-from="watch" data-to="tasks" d="M 200 532 L 200 620" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#swimlane-g-arrow)"></path>
+<path class="connector" data-from="valid" data-to="create" d="M 1000 357 L 1000 424" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#swimlane-p-arrow)"></path>
+<path class="connector" data-from="create" data-to="patch" d="M 1000 532 L 1000 620" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" marker-end="url(#swimlane-p-arrow)"></path>
+<path class="connector" data-from="tasks" data-to="join" d="M 351 674 L 461 674" stroke="#548168" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" stroke-dasharray="6 5" marker-end="url(#swimlane-g-arrow)"></path>
+<path class="connector" data-from="patch" data-to="join" d="M 849 674 L 739 674" stroke="#8a6c9e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none" stroke-dasharray="6 5" marker-end="url(#swimlane-p-arrow)"></path>
+<g class="node" data-key="j" data-kind="pill"><a href="#src-1" aria-label="收到 Volcano Job，查看源码 处理新作业"><rect x="58.0" y="113.0" width="284" height="72" rx="36.0" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><text x="200" y="155.3" text-anchor="middle" fill="#275b42" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">收到 Volcano Job</text></a></g>
+<g class="node" data-key="pod" data-kind="pill"><a href="#src-6" aria-label="收到普通 Pod，查看源码 处理普通 Pod 事件"><rect x="858.0" y="113.0" width="284" height="72" rx="36.0" fill="#f2eef8" stroke="#9982ab" stroke-width="1.4"/><text x="1000" y="155.3" text-anchor="middle" fill="#674b81" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">收到普通 Pod</text></a></g>
+<g class="node" data-key="pg" data-kind="rect"><a href="#src-2" aria-label="先建组或更新组，查看源码 创建或更新作业组"><rect x="49.0" y="247.0" width="302" height="110" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><text x="200" y="283.3" text-anchor="middle" fill="#275b42" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">先建组或更新组</text><text x="200" y="307.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">Job 名和 UID 组成组名</text><text x="200" y="332.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">复制队列、门槛与资源请求</text></a></g>
+<g class="node" data-key="enq" data-kind="rect"><a href="#src-11" aria-label="组进入缓存，查看源码 调度器判定入队"><rect x="461.0" y="247.0" width="278" height="110" rx="10" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><text x="600" y="283.3" text-anchor="middle" fill="#993f20" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">组进入缓存</text><text x="600" y="307.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">enqueue 评估入队资格</text><text x="600" y="332.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">本例获准进入 Inqueue</text></a></g>
+<g class="node" data-key="valid" data-kind="rect"><a href="#src-7" aria-label="检查调度器与组名，查看源码 核对调度器与已有注解"><rect x="849.0" y="247.0" width="302" height="110" rx="10" fill="#f2eef8" stroke="#9982ab" stroke-width="1.4"/><text x="1000" y="283.3" text-anchor="middle" fill="#674b81" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">检查调度器与组名</text><text x="1000" y="307.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">调度器匹配</text><text x="1000" y="332.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">且 Pod 尚无组名注解</text></a></g>
+<g class="node" data-key="watch" data-kind="rect"><a href="#src-4" aria-label="收到组阶段更新，查看源码 组变化触发调谐"><rect x="49.0" y="424.0" width="302" height="108" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><text x="200" y="459.3" text-anchor="middle" fill="#275b42" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">收到组阶段更新</text><text x="200" y="483.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">阶段非空且不为 Pending</text><text x="200" y="508.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">继续调谐 Job</text></a></g>
+<g class="node" data-key="update" data-kind="rect"><a href="#src-14" aria-label="会话收尾，查看源码 按需更新组阶段"><rect x="461.0" y="424.0" width="278" height="108" rx="10" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><text x="600" y="459.3" text-anchor="middle" fill="#993f20" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">会话收尾</text><text x="600" y="483.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">按需回写组阶段</text><text x="600" y="508.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">由 API 广播变更事件</text></a></g>
+<g class="node" data-key="create" data-kind="rect"><a href="#src-8" aria-label="查找或创建组，查看源码 查找或创建普通 Pod 的组"><rect x="849.0" y="424.0" width="302" height="108" rx="10" fill="#f2eef8" stroke="#9982ab" stroke-width="1.4"/><text x="1000" y="459.3" text-anchor="middle" fill="#674b81" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">查找或创建组</text><text x="1000" y="483.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">生成组名，复用已有组</text><text x="1000" y="508.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">新组默认最少 1 个成员</text></a></g>
+<g class="node" data-key="tasks" data-kind="rect"><a href="#src-5" aria-label="创建任务 Pod，查看源码 为任务 Pod 填组名"><rect x="49.0" y="620.0" width="302" height="108" rx="10" fill="#eaf3ec" stroke="#70977d" stroke-width="1.4"/><text x="200" y="655.3" text-anchor="middle" fill="#275b42" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">创建任务 Pod</text><text x="200" y="679.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">生成模板、写入组名注解</text><text x="200" y="704.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">提交到 API Server</text></a></g>
+<g class="node" data-key="join" data-kind="rect"><a href="#src-12" aria-label="按组名归集任务，查看源码 确定任务所属作业"><rect x="461.0" y="620.0" width="278" height="108" rx="10" fill="#fcebe1" stroke="#c26b47" stroke-width="1.8"/><text x="600" y="655.3" text-anchor="middle" fill="#993f20" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">按组名归集任务</text><text x="600" y="679.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">命名空间 / 组名 → JobID</text><text x="600" y="704.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">进入后续快照与分配</text></a></g>
+<g class="node" data-key="patch" data-kind="rect"><a href="#src-9" aria-label="更新已有 Pod，查看源码 回填组名注解"><rect x="849.0" y="620.0" width="302" height="108" rx="10" fill="#f2eef8" stroke="#9982ab" stroke-width="1.4"/><text x="1000" y="655.3" text-anchor="middle" fill="#674b81" font-size="18" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">更新已有 Pod</text><text x="1000" y="679.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">Patch 组名注解</text><text x="1000" y="704.25" text-anchor="middle" fill="#605e57" font-size="15" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">失败则按限速策略重试</text></a></g>
+<text x="200" y="56" text-anchor="middle" fill="#275b42" font-size="19" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">Job 控制器</text>
+<text x="600" y="56" text-anchor="middle" fill="#993f20" font-size="19" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">调度器与缓存</text>
+<text x="1000" y="56" text-anchor="middle" fill="#674b81" font-size="19" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">PodGroup 控制器</text>
+<text x="406.0" y="291.0" text-anchor="middle" fill="#275b42" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">组事件</text>
+<text x="406.0" y="467.0" text-anchor="middle" fill="#993f20" font-size="14" font-weight="600" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">阶段变化</text>
+<text x="1012.0" y="395.5" text-anchor="start" fill="#674b81" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">均满足</text>
+<text x="406.0" y="663.0" text-anchor="middle" fill="#275b42" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">新增</text>
+<text x="794.0" y="663.0" text-anchor="middle" fill="#674b81" font-size="14" font-weight="400" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">更新</text></svg></div><div class="legend"><div class="keys"><span><i class="g" style="--fc:#eaf3ec;--sc:#70977d"></i>Job 控制器</span><span><i class="a" style="--fc:#fcebe1;--sc:#c26b47"></i>调度器</span><span><i class="p" style="--fc:#f2eef8;--sc:#9982ab"></i>PodGroup 控制器</span><span><i class="solid" style="--fc:#ffffff;--sc:#a39e96"></i>泳道内处理</span><span><i class="dash" style="--fc:#ffffff;--sc:#a39e96"></i>经 API 观察到的变化</span></div><a class="guide" href="#sources">定位源码 ↓</a></div></section>
+<section class="cards"><article class="card" style="--color:#b95832"><h3>Job 的创建门槛</h3><p>MinMember 取自 Job.spec.minAvailable。syncJob 检查组阶段非空且不为 Pending，满足时才继续处理任务。图中显示成功入队的常见路径。</p></article><article class="card" style="--color:#548168"><h3>普通 Pod 的例外</h3><p>只有调度器名称匹配且尚无组名注解时才自动建组。默认 minMember 为 1，启用继承上层资源注解后可调整。已有组名时直接跳过自动创建。</p></article><article class="card" style="--color:#8a6c9e"><h3>两侧都通过 API 传递变化</h3><p>虚线跨越组件边界，表示写入资源后由另一侧观察到事件。各个 Informer 异步更新，组和 Pod 的到达顺序并不固定。</p></article></section></div><main><section id="sources" class="sources"><div class="sectionHead"><h2>源码定位</h2><a href="#report-container">返回图表 ↑</a></div><div class="evidence"><article class="source" id="src-1"><b>处理新作业</b><div><a href="../../pkg/controllers/job/job_controller_actions.go#L232" target="_blank" rel="noopener">pkg/controllers/job/job_controller_actions.go#L232</a><code>func (cc *jobcontroller) initiateJob(job *batch.Job) (*batch.Job, error)</code></div></article>
+<article class="source" id="src-2"><b>创建或更新作业组</b><div><a href="../../pkg/controllers/job/job_controller_actions.go#L724" target="_blank" rel="noopener">pkg/controllers/job/job_controller_actions.go#L724</a><code>func (cc *jobcontroller) createOrUpdatePodGroup(job *batch.Job) error</code></div></article>
+<article class="source" id="src-3"><b>检查组阶段后才同步任务</b><div><a href="../../pkg/controllers/job/job_controller_actions.go#L290" target="_blank" rel="noopener">pkg/controllers/job/job_controller_actions.go#L290</a><code>func (cc *jobcontroller) syncJob(jobInfo *apis.JobInfo, updateStatus state.UpdateStatusFn) error</code></div></article>
+<article class="source" id="src-4"><b>组变化触发调谐</b><div><a href="../../pkg/controllers/job/job_controller_handler.go#L440" target="_blank" rel="noopener">pkg/controllers/job/job_controller_handler.go#L440</a><code>func (cc *jobcontroller) updatePodGroup(oldObj, newObj interface{})</code></div></article>
+<article class="source" id="src-5"><b>为任务 Pod 填组名</b><div><a href="../../pkg/controllers/job/job_controller_util.go#L46" target="_blank" rel="noopener">pkg/controllers/job/job_controller_util.go#L46</a><code>func createJobPod(job *batch.Job, template *v1.PodTemplateSpec, topologyPolicy batch.NumaPolicy, ix int, jobForwarding bool) *v1.Pod</code></div></article>
+<article class="source" id="src-6"><b>处理普通 Pod 事件</b><div><a href="../../pkg/controllers/podgroup/pg_controller_handler.go#L53" target="_blank" rel="noopener">pkg/controllers/podgroup/pg_controller_handler.go#L53</a><code>func (pg *pgcontroller) addPod(obj interface{})</code></div></article>
+<article class="source" id="src-7"><b>核对调度器与已有注解</b><div><a href="../../pkg/controllers/podgroup/pg_controller.go#L147" target="_blank" rel="noopener">pkg/controllers/podgroup/pg_controller.go#L147</a><code>func (pg *pgcontroller) processNextReq() bool</code></div></article>
+<article class="source" id="src-8"><b>查找或创建普通 Pod 的组</b><div><a href="../../pkg/controllers/podgroup/pg_controller_handler.go#L274" target="_blank" rel="noopener">pkg/controllers/podgroup/pg_controller_handler.go#L274</a><code>func (pg *pgcontroller) createNormalPodPGIfNotExist(pod *v1.Pod) error</code></div></article>
+<article class="source" id="src-9"><b>回填组名注解</b><div><a href="../../pkg/controllers/podgroup/pg_controller_handler.go#L163" target="_blank" rel="noopener">pkg/controllers/podgroup/pg_controller_handler.go#L163</a><code>func (pg *pgcontroller) updatePodAnnotations(pod *v1.Pod, pgName string) error</code></div></article>
+<article class="source" id="src-10"><b>缓存组信息</b><div><a href="../../pkg/scheduler/cache/event_handlers.go#L702" target="_blank" rel="noopener">pkg/scheduler/cache/event_handlers.go#L702</a><code>func (sc *SchedulerCache) setPodGroup(ss *schedulingapi.PodGroup) error</code></div></article>
+<article class="source" id="src-11"><b>调度器判定入队</b><div><a href="../../pkg/scheduler/actions/enqueue/enqueue.go#L44" target="_blank" rel="noopener">pkg/scheduler/actions/enqueue/enqueue.go#L44</a><code>func (enqueue *Action) Execute(ssn *framework.Session)</code></div></article>
+<article class="source" id="src-12"><b>确定任务所属作业</b><div><a href="../../pkg/scheduler/api/job_info.go#L147" target="_blank" rel="noopener">pkg/scheduler/api/job_info.go#L147</a><code>func getJobID(pod *v1.Pod) JobID</code></div></article>
+<article class="source" id="src-13"><b>收到 Pod 更新</b><div><a href="../../pkg/scheduler/cache/event_handlers.go#L395" target="_blank" rel="noopener">pkg/scheduler/cache/event_handlers.go#L395</a><code>func (sc *SchedulerCache) UpdatePod(oldObj, newObj interface{})</code></div></article>
+<article class="source" id="src-14"><b>按需更新组阶段</b><div><a href="../../pkg/scheduler/framework/job_updater.go#L107" target="_blank" rel="noopener">pkg/scheduler/framework/job_updater.go#L107</a><code>func (ju *jobUpdater) updateJob(index int)</code></div></article></div></section><div class="next"><a href="queue-state.html"><span>← 上一图 / 状态流转图</span>关闭 Queue 为什么要等待</a>
+<a href="sequence.html"><span>下一图 → / 跨进程时序图</span>从提交 Job 到第一次绑定</a></div></main><footer><span>Volcano · <code>f54fa9cbe</code>　源码快照</span><span><a href="volcano.drawio" download>可编辑 draw.io</a>　<a href="volcano.pdf" download>整本 PDF</a>　<a href="index.html">图集首页 ↑</a></span></footer><script>const report = document.getElementById('report-container');
+const toolbar=document.querySelector('.toolbar');
+document.addEventListener('click',e=>{if(!toolbar.contains(e.target))toolbar.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toolbar.open=false});
+function library(n) {
+  const stub=document.querySelector('#libraries').content.querySelectorAll('script')[n];
+  const loaded=()=>n===0?window.html2canvas:window.jspdf;
+  if(loaded())return Promise.resolve(true);
+  return new Promise(done=>{
+    const s=document.createElement('script');
+    for(const attr of stub.attributes)s.setAttribute(attr.name,attr.value);
+    s.onload=()=>done(!!loaded());s.onerror=()=>done(false);
+    document.head.appendChild(s);setTimeout(()=>done(false),3500);
+  });
+}
+async function render() {
+  await document.fonts.ready;
+  const svg=report.querySelector('svg');
+  const r=report.getBoundingClientRect(),pad=32;
+  if (report.clientWidth>=1050 && await library(0)) {
+    try {return await html2canvas(document.body,{scale:2,backgroundColor:'#faf9f6',useCORS:true,
+      x:r.left+scrollX-pad,y:r.top+scrollY-pad,width:r.width+pad*2,height:r.height+pad*2,
+      ignoreElements:e=>!!e.classList&&e.classList.contains('toolbar')})} catch(_){}
+  }
+  const n=svg.cloneNode(true),v=n.viewBox.baseVal;
+  n.setAttribute('width',v.width);n.setAttribute('height',v.height);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(n)],{type:'image/svg+xml;charset=UTF-8'}));
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const can=document.createElement('canvas');can.width=2*(v.width+48);can.height=2*(v.height+104);
+    const ctx=can.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#fffefc';ctx.fillRect(0,0,can.width,can.height);
+    ctx.fillStyle='#252a27';ctx.font='600 26px Inter, sans-serif';ctx.fillText(document.querySelector('h1').textContent,40,52);
+    ctx.drawImage(im,24,80);return can;
+  } finally {URL.revokeObjectURL(url)}
+}
+function savePNG(canvas){
+  const a=document.createElement('a');a.download='volcano-'+document.body.dataset.slug+'.png';a.href=canvas.toDataURL('image/png');a.click();
+}
+async function exportWith(btn,work){
+  const label=btn.textContent;btn.disabled=true;btn.textContent='准备中…';
+  try{btn.textContent=await work()||'已导出'}catch(e){btn.textContent='导出失败，请重试'}
+  finally{setTimeout(()=>{btn.disabled=false;btn.textContent=label},2000)}
+}
+function copyAsImage(btn){return exportWith(btn,async()=>{
+  const image=render();
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':image.then(c=>new Promise(ok=>c.toBlob(ok,'image/png')))})]);return '已复制'}
+  catch(_){savePNG(await image);return '已改存 PNG'}
+})}
+function downloadPNG(btn){return exportWith(btn,async()=>savePNG(await render()))}
+function downloadPDF(btn){return exportWith(btn,async()=>{
+  if(!await library(1)){toolbar.open=false;window.print();return '另存为 PDF'}
+  const c=await render(),pdf=new window.jspdf.jsPDF({orientation:c.width>c.height?'landscape':'portrait',unit:'px',format:[c.width,c.height],hotfixes:['px_scaling']});
+  pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,c.width,c.height);
+  pdf.save('volcano-'+document.body.dataset.slug+'.pdf')
+})}
+</script></body></html>
